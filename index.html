@@ -1,0 +1,1152 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Redline Cyber Range: бесплатный тренажёр по кибербезопасности. Девять интерактивных миссий: шифры, фишинг, пароли, SQL-инъекции, хэши, фаервол. RU/EN.">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Redline Cyber Range">
+<meta property="og:description" content="Redline Cyber Range: бесплатный тренажёр по кибербезопасности. Девять интерактивных миссий: шифры, фишинг, пароли, SQL-инъекции, хэши, фаервол. RU/EN.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23000'/%3E%3Cpath fill='%23ff1a1a' d='M12 2l2 8 8 2-8 2-2 8-2-8-8-2 8-2z'/%3E%3C/svg%3E">
+<title>Redline Cyber Range</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: pure black ground, flat red shapes, woodcut feel with grain. Home = hero with tracking eyes + mission tiles; mission = briefing left, workbench right. Single deliberate look (red on black). */
+:root{
+  --void:#000; --night:#070001; --panel:#0d0000; --blood:#ff1a1a; --ember:#b30000; --dried:#3d0000; --line:#4a0a0a;
+  --bone:#f6dede; --mute:#c99090; --white:#fff;
+  --f-display:'Big Shoulders Display','Arial Narrow',Impact,sans-serif;
+  --f-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth; overflow-x:clip}
+body{margin:0; padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px)); background:var(--void); color:var(--bone); font:400 1rem/1.6 var(--f-body); overflow-x:clip; position:relative}
+body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px); background:var(--void); z-index:30}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--white); outline-offset:3px}
+.wrap{max-width:1180px; margin:0 auto}
+.grain{position:fixed; inset:0; z-index:40; pointer-events:none; opacity:.1; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 0.1  0 0 0 0 0.1  0 0 0 1.1 -0.1'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.ico{width:1em; height:1em; flex:none}
+
+/* top bar */
+.top{position:sticky; top:env(safe-area-inset-top,0px); z-index:20; background:rgba(0,0,0,.94); border-bottom:2px solid var(--blood); margin-inline:calc(50% - 50vw); padding-inline:max(16px,calc(50vw - 590px))}
+.top-in{display:flex; align-items:center; justify-content:space-between; gap:16px; padding-block:10px; flex-wrap:wrap}
+.logo{display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--bone); background:none; border:0; padding:0; cursor:pointer}
+.logo svg{width:30px; height:30px; fill:var(--blood)}
+.logo b{font:900 1.7rem/1 var(--f-display); letter-spacing:.08em; color:var(--blood)}
+.logo span{font:500 .7rem var(--f-mono); letter-spacing:.2em; color:var(--mute); text-transform:uppercase}
+.rank{display:flex; align-items:center; gap:12px; font:500 .74rem var(--f-mono); letter-spacing:.1em; text-transform:uppercase; color:var(--mute)}
+.rank b{color:var(--blood); font-weight:600}
+.bar{width:120px; height:6px; background:var(--dried); position:relative}
+.bar i{position:absolute; inset:0 auto 0 0; width:0; background:var(--blood); transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.tools{display:flex; align-items:center; gap:10px}
+.seg{display:flex; border:2px solid var(--line)}
+.seg button{border:0; background:transparent; color:var(--mute); font:600 .78rem var(--f-mono); padding:.4em .85em; cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--blood); color:#000}
+@media (max-width:720px){.rank{order:3; width:100%} .bar{flex:1; width:auto}}
+
+/* shared */
+.eyebrow{font:500 .78rem var(--f-mono); letter-spacing:.2em; text-transform:uppercase; color:var(--blood); margin:0}
+.label{font:500 .72rem var(--f-mono); letter-spacing:.18em; text-transform:uppercase; color:var(--mute); margin:0 0 .5rem}
+h1,h2,h3{font-family:var(--f-display); text-transform:uppercase; margin:0; line-height:.96; letter-spacing:.01em; text-wrap:balance}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:.6em; padding:.8em 1.5em; font:700 .95rem var(--f-body); letter-spacing:.04em; text-decoration:none; border:2px solid var(--blood); background:transparent; color:var(--blood); cursor:pointer; transition:background .15s,color .15s,transform .15s}
+.btn:hover{background:var(--blood); color:#000}
+.btn.primary{background:var(--blood); color:#000}
+.btn.primary:hover{background:var(--white); border-color:var(--white)}
+.btn.sm{padding:.5em 1em; font-size:.82rem}
+.btn:disabled{opacity:.4; cursor:not-allowed}
+.btn:disabled:hover{background:transparent; color:var(--blood)}
+.panel{background:var(--panel); border:1px solid var(--line); border-top:3px solid var(--blood); padding:22px; min-width:0}
+.code{font:500 .95rem/1.7 var(--f-mono); background:#000; border:1px solid var(--line); padding:14px 16px; overflow-wrap:anywhere; color:var(--bone)}
+.code.big{font-size:1.1rem; letter-spacing:.08em}
+.input{width:100%; background:#000; border:2px solid var(--line); color:var(--bone); font:500 1rem var(--f-mono); padding:.75em 1em; min-width:0}
+.input:focus{border-color:var(--blood); outline:none}
+.input:focus-visible{outline:2px solid var(--white); outline-offset:2px}
+.row{display:flex; gap:10px; flex-wrap:wrap; align-items:stretch}
+.row .input{flex:1 1 180px}
+.msg{min-height:1.6em; font:500 .88rem var(--f-mono); margin:10px 0 0; color:var(--mute)}
+.msg.bad{color:var(--blood)}
+.msg.ok{color:var(--white)}
+.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.eyes{display:inline-flex; gap:4px; align-items:center}
+.pill{display:inline-flex; align-items:center; gap:8px; font:500 .74rem var(--f-mono); letter-spacing:.1em; text-transform:uppercase; color:var(--mute); border:1px solid var(--line); padding:.3em .8em}
+.pill.ok{color:#000; background:var(--white); border-color:var(--white)}
+
+/* hero */
+.hero{display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:clamp(20px,4vw,56px); align-items:center; padding-block:clamp(36px,7vw,80px) clamp(28px,5vw,56px)}
+.hero>*{min-width:0}
+.hero h1{font-weight:900; font-size:clamp(2.3rem,5.4vw,4.6rem); margin:.2em 0 .3em; overflow-wrap:break-word}
+.hero h1 em{font-style:normal; color:var(--blood)}
+.lede{max-width:34rem; color:var(--bone); margin:0 0 1.6rem; font-size:1.05rem}
+.cta{display:flex; flex-wrap:wrap; gap:12px; margin-bottom:2rem}
+.stats{display:flex; flex-wrap:wrap; gap:0; margin:0; border-top:1px solid var(--line)}
+.stats div{padding:14px 28px 0 0; margin-right:28px; border-right:1px solid var(--line)}
+.stats div:last-child{border-right:0}
+.stats dt{font:500 .7rem var(--f-mono); letter-spacing:.18em; text-transform:uppercase; color:var(--mute)}
+.stats dd{margin:2px 0 0; font:800 1.9rem/1.1 var(--f-display); color:var(--blood); text-transform:uppercase}
+.hero-art{position:relative; aspect-ratio:520/380; max-width:100%; -webkit-mask-image:radial-gradient(ellipse 70% 72% at 50% 50%,#000 58%,transparent 100%); mask-image:radial-gradient(ellipse 70% 72% at 50% 50%,#000 58%,transparent 100%)}
+.hero-art svg{display:block; width:100%; height:100%}
+@media (max-width:860px){.hero{grid-template-columns:minmax(0,1fr)} .hero-art{order:-1; max-height:300px}}
+.eye{transform-box:fill-box; transform-origin:center; animation:blink 7s infinite}
+.eye:nth-of-type(2){animation-delay:.25s}
+.eye:nth-of-type(3){animation-delay:.5s}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+.pupil{transition:transform .12s ease-out}
+
+/* tiles */
+.sec-head{display:flex; justify-content:space-between; align-items:end; gap:16px; flex-wrap:wrap; margin-bottom:22px}
+.sec-head h2{font-size:clamp(1.9rem,4.6vw,3rem); font-weight:900; margin-top:.2em}
+.tiles{display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:18px; padding-bottom:56px}
+.tile{display:flex; flex-direction:column; background:#000; border:3px solid transparent; border-radius:16px; text-decoration:none; color:var(--bone); padding:0; min-width:0; transition:transform .2s}
+.tile .art{display:block; width:100%; height:auto; border-radius:12px; --a:var(--blood); --b:#000}
+.fa{fill:var(--a)} .fb{fill:var(--b)} .sa{stroke:var(--a)} .sb{stroke:var(--b)}
+.tile:hover .art,.tile:focus-visible .art{--a:#000; --b:var(--blood)}
+.tile:hover{transform:translateY(-4px)}
+.tile.done{border-color:var(--white)}
+.tile-body{padding:14px 10px 12px; display:flex; flex-direction:column; gap:8px; flex:1}
+.tile h3{font-size:1.75rem; font-weight:800}
+.tile p{margin:0; color:var(--mute); font-size:.92rem; line-height:1.45}
+.tile-meta{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:auto; padding-top:6px; font:500 .74rem var(--f-mono); letter-spacing:.1em; text-transform:uppercase; color:var(--mute)}
+
+/* mission */
+.m-top{padding-block:28px 22px}
+.back{display:inline-flex; align-items:center; gap:8px; font:500 .78rem var(--f-mono); letter-spacing:.14em; text-transform:uppercase; color:var(--mute); text-decoration:none; background:none; border:0; padding:6px 0; cursor:pointer}
+.back:hover{color:var(--blood)}
+.m-top h1{font-size:clamp(2.4rem,6vw,4.4rem); font-weight:900; margin:.15em 0 .4em}
+.m-meta{display:flex; gap:10px; flex-wrap:wrap}
+.m-grid{display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:22px; align-items:start; padding-bottom:28px}
+@media (max-width:900px){.m-grid{grid-template-columns:minmax(0,1fr)}}
+.brief p{margin:0 0 1.2rem}
+.hints{margin:12px 0 0; padding:0; list-style:none; display:grid; gap:8px}
+.hints li{border-left:3px solid var(--blood); padding:6px 12px; font-size:.92rem; color:var(--bone); background:rgba(255,26,26,.06)}
+.note{font:400 .78rem var(--f-mono); color:var(--mute); margin:10px 0 0}
+.win{border:3px solid var(--white); background:#000; padding:24px; margin-bottom:56px; display:grid; gap:12px; animation:rise .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0; transform:translateY(16px)}}
+.win h2{font-size:2.4rem; font-weight:900; color:var(--blood)}
+.win p{margin:0; max-width:46rem}
+.win .row{margin-top:6px}
+.xpline{font:600 .9rem var(--f-mono); color:var(--white); letter-spacing:.06em}
+
+/* workbench bits */
+.ctrl{display:flex; align-items:center; gap:12px; margin:8px 0 18px; flex-wrap:wrap}
+.ctrl input[type=range]{flex:1 1 200px; accent-color:var(--blood); min-width:0}
+.ctrl output{font:800 2rem/1 var(--f-display); color:var(--blood); min-width:2.2ch; text-align:center}
+.chart{width:100%; height:auto; display:block; margin:8px 0 18px}
+.chart text{fill:var(--mute); font:500 7px var(--f-mono); text-anchor:middle}
+.mail{border:1px solid var(--line); background:#000; font-size:.94rem}
+.mail-head{border-bottom:1px solid var(--line); padding:12px 16px; display:grid; gap:8px}
+.mail-body{padding:16px; display:grid; gap:12px}
+.mail .r{display:flex; gap:10px; align-items:baseline; flex-wrap:wrap}
+.mail .k{font:500 .72rem var(--f-mono); letter-spacing:.12em; text-transform:uppercase; color:var(--mute); min-width:5.5em}
+.part{font:inherit; color:inherit; background:transparent; border:1px dashed var(--line); padding:2px 8px; cursor:pointer; text-align:left; transition:background .15s,border-color .15s}
+.part:hover{border-color:var(--blood)}
+.part[aria-pressed="true"]{border:1px solid var(--blood); background:rgba(255,26,26,.18)}
+.part.hit{background:var(--blood); color:#000; border-color:var(--blood)}
+.part.miss{border-style:solid; border-color:var(--white)}
+.reveal{font:500 .8rem var(--f-mono); color:var(--blood); margin-top:6px; padding:8px 12px; border:1px solid var(--blood); overflow-wrap:anywhere}
+.why{margin:14px 0 0; padding:0; list-style:none; display:grid; gap:8px; font-size:.9rem}
+.why li{border-left:3px solid var(--blood); padding:4px 12px}
+.meter{display:grid; grid-template-columns:repeat(5,1fr); gap:4px; margin:12px 0 6px}
+.meter i{height:8px; background:var(--dried)}
+.meter i.on{background:var(--blood)}
+.checks{list-style:none; margin:14px 0 0; padding:0; display:grid; gap:6px; font-size:.92rem}
+.checks li{display:flex; gap:10px; align-items:center; color:var(--mute)}
+.checks li .mk{width:18px; height:18px; border:2px solid var(--line); display:grid; place-items:center; flex:none}
+.checks li.ok{color:var(--bone)}
+.checks li.ok .mk{background:var(--blood); border-color:var(--blood)}
+.checks li .mk svg{width:12px; height:12px; stroke:#000; stroke-width:3; fill:none; opacity:0}
+.checks li.ok .mk svg{opacity:1}
+.kv{display:grid; grid-template-columns:auto 1fr; gap:4px 16px; font:500 .86rem var(--f-mono); margin:10px 0 0}
+.kv dt{color:var(--mute)} .kv dd{margin:0; color:var(--bone)}
+.pwrow{position:relative}
+.pwrow .input{padding-right:5.5em}
+.pwrow button{position:absolute; right:6px; top:50%; transform:translateY(-50%); background:none; border:0; color:var(--blood); font:600 .76rem var(--f-mono); cursor:pointer; padding:.5em}
+.ops{display:flex; gap:8px; flex-wrap:wrap; margin:10px 0}
+.chain{display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 12px; min-height:1.8em; font:500 .74rem var(--f-mono); color:var(--mute); text-transform:uppercase; letter-spacing:.08em}
+.chain span{border:1px solid var(--line); padding:.2em .6em}
+.logbox{max-height:340px; overflow:auto; border:1px solid var(--line); background:#000; font:400 .76rem/1.55 var(--f-mono); padding:6px 0}
+.ln{white-space:pre; padding:0 12px; cursor:pointer; border-left:3px solid transparent}
+.ln:hover{background:rgba(255,26,26,.08)}
+.ln.sel{border-left-color:var(--blood); background:rgba(255,26,26,.16)}
+.ln.fail{color:#e8aaaa}
+.ln mark{background:var(--blood); color:#000}
+.tbl{width:100%; border-collapse:collapse; font:500 .82rem var(--f-mono); margin-top:10px}
+.tbl td,.tbl th{padding:5px 8px; border-bottom:1px solid var(--line); text-align:left}
+.tbl th{color:var(--mute); font-weight:500; text-transform:uppercase; letter-spacing:.1em; font-size:.7rem}
+.urls{display:grid; gap:8px}
+.url{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; align-items:center; border:1px solid var(--line); padding:10px 12px; background:#000}
+.url code{font:500 .84rem var(--f-mono); overflow-wrap:anywhere}
+.url code strong{background:var(--blood); color:#000; font-weight:600; padding:0 2px}
+.url .pair{display:flex}
+.url .pair button{border:2px solid var(--line); background:transparent; color:var(--mute); font:600 .72rem var(--f-mono); letter-spacing:.06em; padding:.45em .8em; cursor:pointer; text-transform:uppercase}
+.url .pair button+button{border-left:0}
+.url .pair button[aria-pressed="true"].s{background:var(--white); color:#000; border-color:var(--white)}
+.url .pair button[aria-pressed="true"].u{background:var(--blood); color:#000; border-color:var(--blood)}
+.url.good{border-color:var(--white)}
+.url.bad{border-color:var(--blood)}
+.url small{grid-column:1/-1; color:var(--mute); font-size:.82rem}
+@media (max-width:520px){.url{grid-template-columns:minmax(0,1fr)}}
+[hidden]{display:none!important}
+.pill.warn{color:#000; background:var(--blood); border-color:var(--blood)}
+.intro{border:1px solid var(--line); background:rgba(255,26,26,.05); padding:14px 16px; margin-bottom:16px}
+.intro p{margin:0 0 .6rem; font-size:.94rem}
+.intro .label{margin-top:.2rem}
+.intro .why{margin:0}
+.how{margin:0 0 14px; padding-left:1.3em; display:grid; gap:6px; font-size:.94rem}
+.how li::marker{color:var(--blood); font-weight:700}
+.win.fail{border-color:var(--blood)}
+.win.fail h2{color:var(--white)}
+.foot{display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; border-top:1px solid var(--line); padding-block:26px 56px; color:var(--mute); font:400 .78rem var(--f-mono)}
+.link{background:none; border:0; color:var(--mute); font:inherit; text-decoration:underline; cursor:pointer; padding:0}
+.link:hover{color:var(--blood)}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+}
+</style>
+
+
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="top-in">
+    <button class="logo" id="logo" type="button" aria-label="Redline">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l2.2 9.8L24 12l-9.8 2.2L12 24l-2.2-9.8L0 12l9.8-2.2z"/></svg>
+      <b>REDLINE</b><span>Cyber Range</span>
+    </button>
+    <div class="rank" aria-live="polite"><span id="rankLabel"></span><b id="rankName"></b><div class="bar"><i id="rankBar"></i></div><span id="rankXp"></span></div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Language">
+        <button type="button" data-l="ru" aria-pressed="true">RU</button>
+        <button type="button" data-l="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+
+<footer class="wrap foot">
+  <span id="footNote"></span>
+  <span><button class="link" id="reset" type="button"></button></span>
+</footer>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- helpers ---------- */
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function h(tag,attrs,kids){
+  var e=document.createElement(tag),k,v;
+  if(attrs)for(k in attrs){
+    v=attrs[k];if(v==null||v===false)continue;
+    if(k==='class')e.className=v;
+    else if(k==='text')e.textContent=v;
+    else if(k==='html')e.innerHTML=v;
+    else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),v);
+    else e.setAttribute(k,v===true?'':v);
+  }
+  (kids||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==='string'?document.createTextNode(c):c)});
+  return e;
+}
+function rnd(n){return Math.floor(Math.random()*n)}
+var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- state ---------- */
+var KEY='redline.v1', state={lang:'ru',prog:{}}, session={hl:{}};
+function load(){
+  try{
+    var r=window.localStorage.getItem(KEY);
+    if(r){var o=JSON.parse(r);if(o&&typeof o==='object'){state.lang=o.lang==='en'?'en':'ru';if(o.prog&&typeof o.prog==='object'){Object.keys(o.prog).forEach(function(k){var p=o.prog[k];if(p&&p.done)state.prog[k]={done:true,xp:+p.xp||0,hints:+p.hints||0}})}}}
+  }catch(e){}
+}
+function save(){try{window.localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function tx(o){return o[state.lang]}
+function L(ru,en){return state.lang==='ru'?ru:en}
+
+/* ---------- ui strings ---------- */
+var U={
+ru:{
+  rank:'Ранг',xp:'XP',foot:'Прогресс хранится только в этом браузере. Ничего не отправляется.',reset:'Сбросить прогресс',resetSure:'Нажми ещё раз, чтобы стереть прогресс',
+  eyebrow:'Учебный полигон',h1a:'Думай как ',h1b:'атакующий',h1c:'. Защищайся как профи.',
+  lede:'Девять практических миссий: шифры, фишинг, пароли, кодировки, журналы, ссылки, SQL-инъекции, хеши и порты. Всё считается прямо в браузере.',
+  start:'Начать первую миссию',cont:'Продолжить',all:'Все миссии',missions:'Миссии',done:'Пройдено',stMissions:'Миссии',stXp:'Очки',stRank:'Ранг',
+  secTitle:'Выбери задание',easy:'Лёгкая',mid:'Средняя',hard:'Сложная',
+  back:'Все миссии',brief:'Брифинг',goal:'Цель',bench:'Рабочее место',hint:'Подсказка',hintNote:'Каждая подсказка снижает награду на 25%.',
+  check:'Проверить',next:'Следующая миссия',toList:'К списку миссий',won:'Миссия выполнена',earned:'Получено',lesson:'Разбор',replay:'Пройдено ранее',
+  wrong:'Не подходит. Попробуй ещё раз.',reward:'Награда',
+  c_cipher:'Перехваченное сообщение',c_shift:'Сдвиг',c_out:'Расшифровка',c_freq:'Частота букв в шифртексте',c_ans:'Пароль из сообщения',c_ph:'Введи слово',
+  p_from:'От',p_to:'Кому',p_subj:'Тема',p_att:'Вложение',p_reveal:'Показать адрес ссылки',p_hide:'Скрыть адрес ссылки',p_target:'Ссылка ведёт на',p_sel:'Отмечено',p_send:'Отправить отчёт',
+  p_res:function(f,n,x){return 'Найдено '+f+' из '+n+', лишних отметок: '+x+'.'},p_why:'Что было не так',p_need:'Отметь подозрительные элементы письма.',
+  w_pw:'Пароль',w_show:'показать',w_hide:'скрыть',w_bits:'Стойкость',w_time:'Время офлайн-подбора',w_len:'Длина',w_acc:'Принять пароль',w_priv:'Пароль не покидает страницу и нигде не сохраняется. Оценка приблизительная.',
+  w_c1:'Не короче 14 символов',w_c2:'Нет в списке популярных паролей',w_c3:'Без рядов клавиш и повторов (123, qwerty, aaa)',w_c4:'Не менее 64 бит стойкости',
+  l_cur:'Текущие данные',l_ops:'Операции',l_hist:'Применено',l_undo:'Отменить шаг',l_reset:'Сначала',l_type:'Похоже на',l_ans:'Флаг',l_bad:'Эта операция не подходит к данным.',
+  l_b64:'Base64 → текст',l_hex:'Hex → текст',l_rot:'ROT13',l_rev:'Развернуть',t_b64:'Base64',t_hex:'Hex',t_txt:'Текст',
+  g_filter:'Фильтр по журналу',g_only:'Только Failed',g_lines:'Строк',g_ip:'IP атакующего',g_user:'Взломанная учётная запись',g_sum:'Сводка по IP',g_f:'Отказов',g_a:'Входов',g_ph:'например 203.0.113.1',
+  u_safe:'Безопасная',u_bad:'Подозрительная',u_res:function(c,n,k){return 'Верно '+c+' из '+n+'. Нужно не меньше '+k+'.'},time:'Время',min:'мин',failed:'Миссия провалена',timeUp:'Время вышло. Нажми «Начать заново»: задание обновится.',retry:'Начать заново',attempts:'Попытки',u_all:'Отметь все ссылки.',u_why:'Разбор ссылок',
+  s_login:'Логин',s_pass:'Пароль',s_enter:'Войти',s_safe:'Безопасный режим (параметризованный запрос)',s_query:'Запрос к базе',s_ok:'Доступ получен: ',s_fail:'Неверный логин или пароль.',s_err:'Ошибка SQL: синтаксис запроса нарушен.',s_note:'Это симулятор: настоящей базы данных здесь нет.',s_safeq:'Данные передаются отдельно от запроса:',
+  h_table:'Утёкшая таблица',h_user:'Пользователь',h_hash:'SHA-256 хеш пароля',h_res:'Результат',h_run:'Запустить атаку по словарю',h_wl:'Словарь',h_found:'Подобран: ',h_nf:'не найден в словаре',h_calc:'Калькулятор хеша',h_ans:'У кого пароль не удалось подобрать?',h_ph:'имя пользователя',h_first:'Сначала запусти атаку по словарю.',
+  n_host:'Сервер web01 с публичным IP',n_port:'Порт',n_svc:'Служба',n_open:'Открыт',n_closed:'Закрыт',n_apply:'Применить правила',n_res:function(a,b){return 'Закрыто нужное: '+a+', оставлено опасное: '+b+'.'}
+},
+en:{
+  rank:'Rank',xp:'XP',foot:'Progress is stored in this browser only. Nothing is sent anywhere.',reset:'Reset progress',resetSure:'Click again to erase progress',
+  eyebrow:'Training ground',h1a:'Think like the ',h1b:'attacker',h1c:'. Defend like a pro.',
+  lede:'Nine hands-on missions: ciphers, phishing, passwords, encodings, logs, links, SQL injection, hashes and ports. Everything runs right in your browser.',
+  start:'Start the first mission',cont:'Continue',all:'All missions',missions:'Missions',done:'Completed',stMissions:'Missions',stXp:'Points',stRank:'Rank',
+  secTitle:'Pick an assignment',easy:'Easy',mid:'Medium',hard:'Hard',
+  back:'All missions',brief:'Briefing',goal:'Objective',bench:'Workbench',hint:'Hint',hintNote:'Each hint lowers the reward by 25%.',
+  check:'Check',next:'Next mission',toList:'Back to missions',won:'Mission complete',earned:'Earned',lesson:'Debrief',replay:'Completed before',
+  wrong:'That is not it. Try again.',reward:'Reward',
+  c_cipher:'Intercepted message',c_shift:'Shift',c_out:'Decryption',c_freq:'Letter frequency in the ciphertext',c_ans:'Password from the message',c_ph:'Enter the word',
+  p_from:'From',p_to:'To',p_subj:'Subject',p_att:'Attachment',p_reveal:'Show link target',p_hide:'Hide link target',p_target:'The link goes to',p_sel:'Selected',p_send:'Submit report',
+  p_res:function(f,n,x){return 'Found '+f+' of '+n+', extra marks: '+x+'.'},p_why:'What was wrong',p_need:'Mark the suspicious parts of the email.',
+  w_pw:'Password',w_show:'show',w_hide:'hide',w_bits:'Strength',w_time:'Offline cracking time',w_len:'Length',w_acc:'Accept password',w_priv:'The password never leaves this page and is not stored. The estimate is approximate.',
+  w_c1:'At least 14 characters',w_c2:'Not in the list of popular passwords',w_c3:'No keyboard runs or repeats (123, qwerty, aaa)',w_c4:'At least 64 bits of strength',
+  l_cur:'Current data',l_ops:'Operations',l_hist:'Applied',l_undo:'Undo step',l_reset:'Start over',l_type:'Looks like',l_ans:'Flag',l_bad:'That operation does not fit the data.',
+  l_b64:'Base64 → text',l_hex:'Hex → text',l_rot:'ROT13',l_rev:'Reverse',t_b64:'Base64',t_hex:'Hex',t_txt:'Text',
+  g_filter:'Filter the log',g_only:'Failed only',g_lines:'Lines',g_ip:'Attacker IP',g_user:'Compromised account',g_sum:'Summary by IP',g_f:'Failed',g_a:'Accepted',g_ph:'e.g. 203.0.113.1',
+  u_safe:'Safe',u_bad:'Suspicious',u_res:function(c,n,k){return 'Correct '+c+' of '+n+'. You need at least '+k+'.'},time:'Time',min:'min',failed:'Mission failed',timeUp:'Time is up. Press "Start over": the task will refresh.',retry:'Start over',attempts:'Attempts',u_all:'Mark every link.',u_why:'Link breakdown',
+  s_login:'Username',s_pass:'Password',s_enter:'Sign in',s_safe:'Safe mode (parameterized query)',s_query:'Database query',s_ok:'Access granted: ',s_fail:'Wrong username or password.',s_err:'SQL error: the query syntax is broken.',s_note:'This is a simulator: there is no real database here.',s_safeq:'Data is sent separately from the query:',
+  h_table:'Leaked table',h_user:'User',h_hash:'SHA-256 password hash',h_res:'Result',h_run:'Run dictionary attack',h_wl:'Wordlist',h_found:'Recovered: ',h_nf:'not in the wordlist',h_calc:'Hash calculator',h_ans:'Whose password was not recovered?',h_ph:'username',h_first:'Run the dictionary attack first.',
+  n_host:'Server web01 with a public IP',n_port:'Port',n_svc:'Service',n_open:'Open',n_closed:'Closed',n_apply:'Apply rules',n_res:function(a,b){return 'Needed ports closed: '+a+', dangerous ports left open: '+b+'.'}
+}};
+function t(k){return U[state.lang][k]}
+
+var RANKS=[{min:0,ru:'Новичок',en:'Initiate'},{min:250,ru:'Оператор',en:'Operator'},{min:600,ru:'Аналитик',en:'Analyst'},{min:950,ru:'Страж',en:'Warden'},{min:1300,ru:'Redline',en:'Redline'}];
+
+/* ---------- svg art ---------- */
+function star(cx,cy,r,cls){
+  var q=r*.22;
+  return '<path class="'+cls+'" d="M'+cx+' '+(cy-r)+' L'+(cx+q)+' '+(cy-q)+' L'+(cx+r)+' '+cy+' L'+(cx+q)+' '+(cy+q)+' L'+cx+' '+(cy+r)+' L'+(cx-q)+' '+(cy+q)+' L'+(cx-r)+' '+cy+' L'+(cx-q)+' '+(cy-q)+'Z"/>';
+}
+function art(inner){return '<svg class="art" viewBox="0 0 200 200" role="img" aria-hidden="true"><rect width="200" height="200" class="fb"/>'+inner+'</svg>'}
+var ART={
+caesar:function(){
+  var s='<circle cx="100" cy="100" r="62" class="sa" fill="none" stroke-width="8"/><circle cx="100" cy="100" r="42" class="sa" fill="none" stroke-width="3"/>';
+  for(var i=0;i<26;i++)s+='<rect x="97.5" y="16" width="5" height="'+(i%5===0?20:11)+'" class="fa" transform="rotate('+(i*360/26).toFixed(2)+' 100 100)"/>';
+  return art(s+star(100,100,26,'fa'));
+},
+phish:function(){
+  return art('<rect x="24" y="52" width="152" height="104" class="fa"/><path d="M24 52 L100 118 L176 52" class="sb" fill="none" stroke-width="8"/><path d="M24 156 L86 100 M176 156 L114 100" class="sb" fill="none" stroke-width="6"/><polygon points="100,92 122,104 122,128 100,140 78,128 78,104" class="fb"/><circle cx="100" cy="116" r="9" class="fa"/><circle cx="100" cy="116" r="3.5" class="fb"/>');
+},
+password:function(){
+  var s='<polygon points="100,22 170,60 100,98 30,60" class="fa" stroke-width="3"/><polygon points="30,60 100,98 100,178 30,140" class="fa"/><polygon points="170,60 100,98 100,178 170,140" class="fa"/><path d="M100 98 L100 178 M30 60 L100 98 L170 60" class="sb" fill="none" stroke-width="4"/>';
+  var i,j,u,v;
+  for(i=0;i<4;i++)for(j=0;j<3;j++){
+    u=.16+i*.22;v=.2+j*.26;
+    s+='<circle cx="'+(30+u*70).toFixed(1)+'" cy="'+(60+u*38+v*80).toFixed(1)+'" r="3.4" class="fb"/>';
+    s+='<circle cx="'+(100+u*70).toFixed(1)+'" cy="'+(98-u*38+v*80).toFixed(1)+'" r="3.4" class="fb"/>';
+  }
+  return art(s+star(100,60,15,'fb'));
+},
+layers:function(){
+  var s='',k,o;
+  for(k=2;k>=0;k--){o=k*38;s+='<polygon points="100,'+(18+o)+' 172,'+(56+o)+' 100,'+(94+o)+' 28,'+(56+o)+'" class="fa sb" stroke-width="4"/>'}
+  return art(s+star(100,56,14,'fb'));
+},
+logs:function(){
+  var w=[96,64,118,72,104,54],s='<rect x="22" y="30" width="156" height="132" class="sa" fill="none" stroke-width="8"/><rect x="22" y="30" width="156" height="22" class="fa"/>',i;
+  for(i=0;i<6;i++)s+='<rect x="36" y="'+(68+i*15)+'" width="'+w[i]+'" height="7" class="fa"/>';
+  return art(s+'<circle cx="138" cy="124" r="26" class="fb sa" stroke-width="7"/><path d="M158 144 L180 170" class="sa" fill="none" stroke-width="9"/><circle cx="138" cy="124" r="8" class="fa"/>');
+},
+links:function(){
+  return art('<path d="M100 20 L170 44 L170 100 C170 140 138 166 100 184 C62 166 30 140 30 100 L30 44 Z" class="fa"/>'+star(100,100,40,'fb'));
+},
+sqli:function(){
+  var s='<path d="M44 56 L44 144 C44 164 156 164 156 144 L156 56 Z" class="fa"/><ellipse cx="100" cy="56" rx="56" ry="20" class="fa sb" stroke-width="4"/>';
+  s+='<path d="M44 90 C44 110 156 110 156 90 M44 120 C44 140 156 140 156 120" class="sb" fill="none" stroke-width="5"/>';
+  s+='<path d="M96 6 L112 6 L104 44 L116 44 L92 92 L98 56 L88 56 Z" class="fb sa" stroke-width="3" transform="translate(30 4)"/>';
+  return art(s+star(100,142,10,'fb'));
+},
+hashes:function(){
+  var s='<polygon points="100,22 168,61 168,139 100,178 32,139 32,61" class="fa"/>';
+  s+='<path d="M82 56 L74 144 M118 56 L110 144 M56 84 L146 84 M52 116 L142 116" class="sb" fill="none" stroke-width="9" stroke-linecap="square"/>';
+  return art(s);
+},
+ports:function(){
+  var s='',i;
+  for(i=0;i<3;i++){s+='<rect x="30" y="'+(34+i*46)+'" width="140" height="36" class="fa"/><circle cx="52" cy="'+(52+i*46)+'" r="6" class="fb"/>';
+    s+='<rect x="76" y="'+(48+i*46)+'" width="50" height="8" class="fb"/><rect x="136" y="'+(46+i*46)+'" width="10" height="12" class="fb"/><rect x="152" y="'+(46+i*46)+'" width="10" height="12" class="fb"/>'}
+  return art(s+star(100,184,9,'fa'));
+}};
+
+function eyeIcon(on){
+  return '<svg viewBox="0 0 24 16" width="22" height="15" aria-hidden="true"><polygon points="1,8 6,1 18,1 23,8 18,15 6,15" fill="none" stroke="#ff1a1a" stroke-width="2"/>'+(on?'<circle cx="12" cy="8" r="3.4" fill="#ff1a1a"/>':'')+'</svg>';
+}
+function eyes(n){var s='';for(var i=1;i<=3;i++)s+=eyeIcon(i<=n);return '<span class="eyes">'+s+'</span>'}
+
+function jag(side,seed){
+  var r=seed,pts=[],w=side==='l'?0:520,dir=side==='l'?1:-1,y,base,sp;
+  function rn(){r=(r*16807)%2147483647;return r/2147483647}
+  pts.push(w+',0');
+  for(y=0;y<=380;y+=14){base=58+Math.sin(y/37)*22+rn()*18;sp=(Math.floor(y/14)%2)?rn()*46+8:0;pts.push((w+dir*(base+sp)).toFixed(1)+','+y)}
+  pts.push(w+',380');
+  return pts.join(' ');
+}
+function heroArt(){
+  var s='<svg viewBox="0 0 520 380" role="img" aria-label="Redline"><defs>'+
+    '<pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="1.6" fill="#b30000"/></pattern>'+
+    '<linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#ff1a1a"/><stop offset="1" stop-color="#3d0000"/></linearGradient>'+
+    '<linearGradient id="gr" x1="1" x2="0"><stop offset="0" stop-color="#ff1a1a"/><stop offset="1" stop-color="#3d0000"/></linearGradient></defs>'+
+    '<polygon points="'+jag('l',11)+'" fill="#b30000" opacity=".85"/><polygon points="'+jag('l',5)+'" fill="url(#gl)" transform="scale(.8 1)"/>'+
+    '<polygon points="'+jag('r',23)+'" fill="#b30000" opacity=".85"/><polygon points="'+jag('r',9)+'" fill="url(#gr)" transform="translate(104 0) scale(.8 1)"/>'+
+    '<rect x="150" y="14" width="220" height="352" fill="url(#dots)" opacity=".55"/>'+
+    '<rect x="257" y="0" width="6" height="380" fill="#ff1a1a"/>';
+  [62,190,318].forEach(function(cy){
+    var cx=260;
+    s+='<g class="eye"><polygon points="'+(cx-78)+','+(cy-10)+' '+(cx-46)+','+(cy-56)+' '+(cx+46)+','+(cy-56)+' '+(cx+78)+','+(cy-10)+' '+(cx+46)+','+(cy+36)+' '+(cx-46)+','+(cy+36)+'" fill="#000" stroke="#ff1a1a" stroke-width="7" stroke-linejoin="round"/>'+
+      '<polygon points="'+(cx-56)+','+(cy-10)+' '+(cx-34)+','+(cy-42)+' '+(cx+34)+','+(cy-42)+' '+(cx+56)+','+(cy-10)+' '+(cx+34)+','+(cy+22)+' '+(cx-34)+','+(cy+22)+'" fill="#3d0000" stroke="#ff1a1a" stroke-width="3" stroke-linejoin="round"/>'+
+      '<circle cx="'+cx+'" cy="'+(cy-10)+'" r="25" fill="#ff1a1a"/><g class="pupil"><circle cx="'+cx+'" cy="'+(cy-10)+'" r="12" fill="#000"/><circle cx="'+(cx+4)+'" cy="'+(cy-14)+'" r="3.2" fill="#ff1a1a"/></g></g>';
+  });
+  s+=star(70,320,16,'x').replace('class="x"','fill="#ff1a1a"')+star(452,60,12,'x').replace('class="x"','fill="#ff1a1a"');
+  return s+'</svg>';
+}
+function trackEyes(e){
+  var pupils=$$('.pupil');if(!pupils.length||reduce)return;
+  pupils.forEach(function(p){
+    var r=p.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,d=Math.sqrt(dx*dx+dy*dy)||1,m=Math.min(9,d/22);
+    p.style.transform='translate('+(dx/d*m).toFixed(1)+'px,'+(dy/d*m*.7).toFixed(1)+'px)';
+  });
+}
+
+/* ---------- crypto helpers ---------- */
+function caesar(s,k){
+  return s.replace(/[A-Z]/g,function(c){return String.fromCharCode((c.charCodeAt(0)-65+k+26)%26+65)});
+}
+function rot13(s){return s.replace(/[a-z]/gi,function(c){var b=c<='Z'?65:97;return String.fromCharCode((c.charCodeAt(0)-b+13)%26+b)})}
+function toHex(s){var o='';for(var i=0;i<s.length;i++)o+=('0'+s.charCodeAt(i).toString(16)).slice(-2);return o}
+function fromHex(s){if(!/^([0-9a-f]{2})+$/i.test(s))throw new Error('hex');return s.match(/../g).map(function(x){return String.fromCharCode(parseInt(x,16))}).join('')}
+function fromB64(s){if(!/^[A-Za-z0-9+\/]+={0,2}$/.test(s)||s.length%4)throw new Error('b64');return window.atob(s)}
+
+function sha256(str){
+  var u=unescape(encodeURIComponent(str)),i,o,by=[],w=[],K=[],H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  function ror(x,n){return (x>>>n)|(x<<(32-n))}
+  var pr=2,cnt=0,d,ok;
+  while(cnt<64){ok=true;for(d=2;d*d<=pr;d++)if(pr%d===0){ok=false;break}if(ok){K[cnt]=(Math.pow(pr,1/3)%1*4294967296)|0;cnt++}pr++}
+  for(i=0;i<u.length;i++)by.push(u.charCodeAt(i));
+  var bl=by.length*8;by.push(0x80);while(by.length%64!==56)by.push(0);
+  by.push(0,0,0,0,(bl>>>24)&255,(bl>>>16)&255,(bl>>>8)&255,bl&255);
+  for(o=0;o<by.length;o+=64){
+    for(i=0;i<16;i++)w[i]=(by[o+i*4]<<24)|(by[o+i*4+1]<<16)|(by[o+i*4+2]<<8)|by[o+i*4+3];
+    for(i=16;i<64;i++){var s0=ror(w[i-15],7)^ror(w[i-15],18)^(w[i-15]>>>3),s1=ror(w[i-2],17)^ror(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0}
+    var a=H[0],b=H[1],c=H[2],dd=H[3],e=H[4],f=H[5],g=H[6],hh=H[7];
+    for(i=0;i<64;i++){
+      var S1=ror(e,6)^ror(e,11)^ror(e,25),ch=(e&f)^(~e&g),t1=(hh+S1+ch+K[i]+w[i])|0,S0=ror(a,2)^ror(a,13)^ror(a,22),mj=(a&b)^(a&c)^(b&c),t2=(S0+mj)|0;
+      hh=g;g=f;f=e;e=(dd+t1)|0;dd=c;c=b;b=a;a=(t1+t2)|0;
+    }
+    H[0]=(H[0]+a)|0;H[1]=(H[1]+b)|0;H[2]=(H[2]+c)|0;H[3]=(H[3]+dd)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+hh)|0;
+  }
+  return H.map(function(x){return ('00000000'+(x>>>0).toString(16)).slice(-8)}).join('');
+}
+var COMMON=['password','123456','12345678','123456789','qwerty','qwerty123','abc123','letmein','welcome','monkey','dragon','iloveyou','admin','login','football','baseball','master','shadow','sunshine','princess','trustno1','passw0rd','1q2w3e','qazwsx','zaq12wsx','starwars','hello','freedom','whatever','redline','111111','000000','12345','1234567890','password1'];
+var WORDS=['password','dragon','shadow','master','sunshine','princess','welcome','monkey','football','baseball','letmein','admin','login','summer','winter','spring','autumn','london','warrior','hunter','killer','ninja','cyber','secure','hacker','matrix','gamer','love','king','queen','tiger','eagle','storm','night','moon','school','hello','user','qwerty','justice','redline','coffee','orbit','lamp','key','tundra'];
+function norm(s){return s.toLowerCase().replace(/0/g,'o').replace(/1/g,'l').replace(/3/g,'e').replace(/4/g,'a').replace(/5/g,'s').replace(/7/g,'t').replace(/@/g,'a').replace(/\$/g,'s').replace(/!/g,'i')}
+function analyze(pw){
+  var len=pw.length;if(!len)return null;
+  var pool=0;if(/[a-z]/.test(pw))pool+=26;if(/[A-Z]/.test(pw))pool+=26;if(/[0-9]/.test(pw))pool+=10;if(/[^a-zA-Z0-9]/.test(pw))pool+=33;
+  var n=norm(pw),cov=[],words=0,i,j,free=0;
+  for(i=0;i<len;i++)cov.push(false);
+  WORDS.forEach(function(w){var p=n.indexOf(w),any;while(p!==-1){any=false;for(j=p;j<p+w.length;j++)if(!cov[j])any=true;if(any){for(j=p;j<p+w.length;j++)cov[j]=true;words++}p=n.indexOf(w,p+1)}});
+  for(i=0;i<len;i++)if(!cov[i])free++;
+  var bits=free*Math.log(Math.max(pool,2))/Math.log(2)+words*12;
+  var seq=/(abc|bcd|cde|def|123|234|345|456|567|678|789|qwe|wer|ert|asd|sdf)/i.test(pw),rep=/(.)\1{2,}/.test(pw),year=/(19|20)\d{2}/.test(pw);
+  var common=COMMON.indexOf(pw.toLowerCase())!==-1||COMMON.indexOf(n)!==-1;
+  if(seq)bits-=8;if(rep)bits-=8;if(year)bits-=5;
+  if(common)bits=Math.min(bits,10);
+  return {len:len,bits:Math.max(0,bits),seq:seq,rep:rep,common:common};
+}
+function fmtTime(bits){
+  var sec=Math.pow(2,bits-1)/1e10,ru=state.lang==='ru';
+  function u(n,a,b,c){n=Math.round(n);if(!ru)return n+' '+(n===1?a[0]:a[1]);var m=n%10,m2=n%100;return n+' '+(m2>=11&&m2<=14?c:m===1?a[0]:(m>=2&&m<=4?b:c))}
+  if(sec<1)return ru?'мгновенно':'instantly';
+  if(sec<60)return ru?u(sec,['секунда','секунды','секунд'],['','',''],'секунд').replace(/^(\d+) .*/,'$1 сек'):Math.round(sec)+' sec';
+  if(sec<3600)return Math.round(sec/60)+(ru?' мин':' min');
+  if(sec<86400)return Math.round(sec/3600)+(ru?' ч':' h');
+  if(sec<31536000)return Math.round(sec/86400)+(ru?' дн':' days');
+  var y=sec/31536000;
+  if(y<1000)return Math.round(y)+(ru?' лет':' years');
+  if(y<1e6)return ru?'тысячи лет':'thousands of years';
+  if(y<1e9)return ru?'миллионы лет':'millions of years';
+  return ru?'миллиарды лет':'billions of years';
+}
+
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1),x=a[i];a[i]=a[j];a[j]=x}return a}
+
+/* ---------- missions ---------- */
+function mk(o){return o}
+var MISSIONS=[
+mk({id:'caesar',diff:1,xp:100,time:300,
+  title:{ru:'Шифр Цезаря',en:'Caesar Cipher'},
+  blurb:{ru:'Взломай сдвиговый шифр и достань пароль хранилища.',en:'Crack a shift cipher and pull out the vault password.'},
+  brief:{ru:'Перехвачена записка агента. Каждая буква сдвинута по алфавиту на одно и то же число позиций. Найди сдвиг и прочитай сообщение.',en:'An agent\'s note was intercepted. Every letter is shifted along the alphabet by the same number of positions. Find the shift and read the message.'},
+  goal:{ru:'Узнай пароль хранилища из записки.',en:'Find the vault password in the note.'},
+  hints:[{ru:'Все буквы сдвинуты на одно и то же число. Ползунок перебирает все 25 вариантов.',en:'All letters move by the same number. The slider tries all 25 options.'},{ru:'В английском тексте чаще всего встречается E. Сравни самую высокую колонку на графике с этой буквой.',en:'E is the most common letter in English. Compare the tallest bar with it.'},{ru:'Ищи короткие слова THE и IS. Когда они читаются, сдвиг найден.',en:'Look for the short words THE and IS. When they read correctly, you have the shift.'}],
+  lesson:{ru:'У шифра Цезаря всего 25 ключей, поэтому его вскрывают перебором за секунды, а длинные тексты ещё и анализом частот. У современных шифров пространство ключей слишком велико для перебора.',en:'The Caesar cipher has only 25 keys, so it falls to brute force in seconds, and long texts also fall to frequency analysis. Modern ciphers have key spaces far too large to brute-force.'},
+  mount:function(b,api){
+    var words=['NIGHTFALL','OBSIDIAN','LANTERN'],w=words[rnd(3)],shift=3+rnd(21);
+    var plain='AGENT THE VAULT PASSWORD IS '+w+', DESTROY THIS NOTE',cipher=caesar(plain,shift),cur=0;
+    var out=h('div',{class:'code big'}),val=h('output',{text:'0'}),rng=h('input',{type:'range',min:'0',max:'25',value:'0','aria-label':t('c_shift')});
+    function upd(){cur=+rng.value;val.textContent=cur;out.textContent=caesar(cipher,-cur)}
+    rng.addEventListener('input',upd);
+    var counts={},i,max=1;for(i=0;i<cipher.length;i++){var c=cipher[i];if(/[A-Z]/.test(c)){counts[c]=(counts[c]||0)+1;if(counts[c]>max)max=counts[c]}}
+    var svg='<svg class="chart" viewBox="0 0 260 74" role="img" aria-label="'+t('c_freq')+'">';
+    for(i=0;i<26;i++){var L=String.fromCharCode(65+i),n=counts[L]||0,ht=n/max*50;svg+='<rect x="'+(i*10+1)+'" y="'+(56-ht)+'" width="8" height="'+Math.max(ht,.8)+'" fill="'+(n===max?'#fff':'#ff1a1a')+'"/><text x="'+(i*10+5)+'" y="68">'+L+'</text>'}
+    svg+='</svg>';
+    var inp=h('input',{class:'input',type:'text',autocomplete:'off',spellcheck:'false',placeholder:t('c_ph'),'aria-label':t('c_ans')}),msg=h('p',{class:'msg'});
+    function check(){
+      if(inp.value.trim().toUpperCase()===w){api.msg(msg,'',''); api.solved()}
+      else{api.msg(msg,t('wrong'),'bad');api.shake(inp)}
+    }
+    inp.addEventListener('keydown',function(e){if(e.key==='Enter')check()});
+    b.appendChild(h('p',{class:'label',text:t('c_cipher')}));b.appendChild(h('div',{class:'code big',text:cipher}));
+    b.appendChild(h('p',{class:'label',style:'margin-top:18px',text:t('c_shift')}));
+    var minus=h('button',{class:'btn sm',type:'button','aria-label':'-1',text:'−',onclick:function(){rng.value=Math.max(0,+rng.value-1);upd()}}),plus=h('button',{class:'btn sm',type:'button','aria-label':'+1',text:'+',onclick:function(){rng.value=Math.min(25,+rng.value+1);upd()}});
+    b.appendChild(h('div',{class:'ctrl'},[minus,rng,plus,val]));
+    b.appendChild(h('p',{class:'label',text:t('c_out')}));b.appendChild(out);
+    b.appendChild(h('p',{class:'label',style:'margin-top:18px',text:t('c_freq')}));b.appendChild(h('div',{html:svg}));
+    b.appendChild(h('p',{class:'label',text:t('c_ans')}));
+    b.appendChild(h('div',{class:'row'},[inp,h('button',{class:'btn primary',type:'button',text:t('check'),onclick:check})]));b.appendChild(msg);
+    upd();
+  }}),
+
+mk({id:'phish',diff:1,xp:150,time:360,maxHints:3,
+  title:{ru:'Фишинг-разбор',en:'Phishing Triage'},
+  blurb:{ru:'Найди все признаки поддельного письма. Попыток мало.',en:'Spot every sign of a forged email. Attempts are limited.'},
+  brief:{ru:'Сотрудник переслал письмо в службу безопасности. Изучи его, отметь подозрительные элементы и отправь отчёт. Лишние отметки тоже считаются, а попыток всего три.',en:'An employee forwarded this email to the security team. Study it, mark the suspicious parts and submit your report. Extra marks count against you, and you only get three attempts.'},
+  goal:{ru:'Отметь все 6 признаков фишинга. Одна лишняя отметка допустима.',en:'Mark all 6 phishing signs. One extra mark is allowed.'},
+  hints:[],
+  lesson:{ru:'Фишинг давит на срочность, подделывает отправителя и прячет настоящую ссылку. Привычка проверять домен, наводить курсор на ссылки и не открывать исполняемые вложения закрывает большинство атак.',en:'Phishing pushes urgency, spoofs the sender and hides the real link. The habit of checking the domain, hovering over links and never opening executable attachments stops most attacks.'},
+  mount:function(b,api){
+    var WHY={
+      addr:{ru:'Домен n0rthbank-support.com не принадлежит банку: в нём цифра 0 вместо буквы o и лишний дефис.',en:'The domain n0rthbank-support.com is not the bank: it has a zero instead of the letter o and an extra hyphen.'},
+      subj:{ru:'Срочность и угроза блокировки — классический приём, чтобы жертва не успела подумать.',en:'Urgency and a threat of suspension are a classic trick to stop the victim from thinking.'},
+      att:{ru:'Двойное расширение .pdf.exe: на деле это исполняемый файл.',en:'The double extension .pdf.exe: it is really an executable file.'},
+      greet:{ru:'Банк обращается по имени. «Dear Customer» — массовая рассылка.',en:'A bank addresses you by name. "Dear Customer" means a mass mailing.'},
+      typo:{ru:'Ошибка «acount» в тексте от «крупной компании» выдаёт подделку.',en:'The typo "acount" in a message from a "major company" gives the forgery away.'},
+      link:{ru:'Текст ссылки показывает northbank.com, а реальный адрес ведёт на verify-login.co.',en:'The link text shows northbank.com, but the real address goes to verify-login.co.'}
+    };
+    var HT={
+      addr:{ru:'Проверь адрес отправителя по одному символу. Всё ли в домене так, как у настоящего банка?',en:'Check the sender address one character at a time. Is the domain exactly the real bank\'s?'},
+      subj:{ru:'Перечитай тему письма. Она успокаивает или подгоняет?',en:'Reread the subject. Does it calm you down or rush you?'},
+      att:{ru:'Посмотри на вложение: можно ли доверять такому окончанию файла?',en:'Look at the attachment: can you trust such a file ending?'},
+      greet:{ru:'Как письмо обращается к тебе? Банк, который знает клиента, написал бы так же?',en:'How does the email address you? Would a bank that knows its customer write that way?'},
+      typo:{ru:'В основном тексте есть ошибка, которую настоящий банк не допустил бы. Перечитай первую фразу.',en:'The main text has a mistake a real bank would not make. Reread the first sentence.'},
+      link:{ru:'Нажми «Показать адрес ссылки» и сравни его с тем, что написано в тексте ссылки.',en:'Press "Show link target" and compare it with what the link text says.'}
+    };
+    var EXTRA={ru:'Все признаки найдены, но лишних отметок слишком много. Сними отметки с безопасных частей письма.',en:'You found every sign, but you have too many extra marks. Unmark the harmless parts of the email.'};
+    var flags={addr:1,subj:1,att:1,greet:1,typo:1,link:1},sel={},done=false,parts={},hinted={},attempts=3;
+    var msg=h('p',{class:'msg'}),count=h('span',{class:'pill'}),attPill=h('span',{class:'pill'});
+    function updAtt(){attPill.textContent=t('attempts')+': '+attempts+' / 3'}
+    api.dyn=function(){
+      var ids=Object.keys(flags).filter(function(k){return !sel[k]});
+      var fresh=ids.filter(function(k){return !hinted[k]});
+      var pool=fresh.length?fresh:ids;
+      if(!pool.length)return EXTRA;
+      var pick=pool[rnd(pool.length)];hinted[pick]=1;return HT[pick];
+    };
+    function part(id,text){
+      var el=h('button',{class:'part',type:'button','aria-pressed':'false',onclick:function(){
+        if(done)return;sel[id]=!sel[id];el.setAttribute('aria-pressed',String(!!sel[id]));updCount();
+      },text:text});
+      parts[id]=el;return el;
+    }
+    function updCount(){var n=0;for(var k in sel)if(sel[k])n++;count.textContent=t('p_sel')+': '+n}
+    var reveal=h('div',{class:'reveal',hidden:true,text:t('p_target')+': http://northbank.verify-login.co/session?id=88213'});
+    var rbtn=h('button',{class:'btn sm',type:'button',text:t('p_reveal'),onclick:function(){reveal.hidden=!reveal.hidden;rbtn.textContent=reveal.hidden?t('p_reveal'):t('p_hide')}});
+    var traits=L(['Адрес отправителя с опечаткой или чужим доменом.','Срочность и угрозы: «сделай сейчас, иначе заблокируем».','Безличное обращение вместо твоего имени.','Ошибки и странные формулировки в тексте.','Ссылка ведёт не туда, куда написано (проверь её адрес).','Необычные вложения: .exe, .zip, двойные расширения.'],['A sender address with a typo or someone else\'s domain.','Urgency and threats: "act now or we lock you out".','A generic greeting instead of your name.','Mistakes and odd wording in the text.','A link that goes somewhere other than what it says (check its address).','Unusual attachments: .exe, .zip, double extensions.']);
+    var ul0=h('ul',{class:'why'});traits.forEach(function(x){ul0.appendChild(h('li',{text:x}))});
+    b.appendChild(h('div',{class:'intro'},[
+      h('p',{class:'label',text:L('Зачем нужен фишинг','Why phishing exists')}),
+      h('p',{text:L('Мошенники рассылают поддельные письма от имени банков и сервисов, чтобы выманить пароли, данные карт или заставить установить вирус. Обмануть человека проще, чем взломать систему, поэтому фишинг — самый частый способ атаки.','Scammers send fake emails in the name of banks and services to steal passwords and card details or to make you install malware. Fooling a person is easier than breaking a system, which is why phishing is the most common attack.')}),
+      h('p',{class:'label',text:L('Отличительные черты','Typical signs')}),ul0
+    ]));
+    var mail=h('div',{class:'mail'},[
+      h('div',{class:'mail-head'},[
+        h('div',{class:'r'},[h('span',{class:'k',text:t('p_from')}),part('name','NorthBank Support'),part('addr','security@n0rthbank-support.com')]),
+        h('div',{class:'r'},[h('span',{class:'k',text:t('p_to')}),h('span',{text:'you@example.com'})]),
+        h('div',{class:'r'},[h('span',{class:'k',text:t('p_subj')}),part('subj','URGENT: Your account will be suspended in 24 hours')]),
+        h('div',{class:'r'},[h('span',{class:'k',text:t('p_att')}),part('att','invoice_2291.pdf.exe')])
+      ]),
+      h('div',{class:'mail-body'},[
+        part('logo','NORTHBANK'),
+        part('greet','Dear Customer,'),
+        h('div',{},[part('typo','Your acount has been temporarily suspended due to unusual activity.')]),
+        h('div',{text:'To restore access, confirm your details within 24 hours:'}),
+        h('div',{},[part('link','https://northbank.com/verify'),h('div',{style:'margin-top:8px'},[rbtn]),reveal]),
+        h('div',{},[part('safe','We will never ask for your password by email.')]),
+        h('div',{},[part('foot','© 2026 NorthBank Ltd. All rights reserved.')])
+      ])
+    ]);
+    var whyBox=h('div');
+    function send(){
+      if(done)return;
+      var found=0,extra=0,k;
+      for(k in sel){if(!sel[k])continue;if(flags[k])found++;else extra++}
+      var total=Object.keys(flags).length;
+      if(found===0&&extra===0){api.msg(msg,t('p_need'),'bad');return}
+      if(found===total&&extra<=1){
+        done=true;api.msg(msg,'','');
+        for(k in parts){parts[k].disabled=true;if(flags[k])parts[k].classList.add('hit');else if(sel[k])parts[k].classList.add('miss')}
+        var ul=h('ul',{class:'why'});Object.keys(flags).forEach(function(id){ul.appendChild(h('li',{text:tx(WHY[id])}))});
+        whyBox.appendChild(h('p',{class:'label',style:'margin-top:18px',text:t('p_why')}));whyBox.appendChild(ul);
+        api.solved();
+      }else{
+        attempts--;
+        var text=t('p_res')(found,total,extra);
+        if(attempts<=0){
+          api.addHint();attempts=3;
+          text+=' '+L('Попытки закончились: в брифинг добавлена подсказка (−25% награды), даётся ещё 3 попытки.','Out of attempts: a hint was added to the briefing (−25% reward) and you get 3 more attempts.');
+        }
+        updAtt();api.msg(msg,text,'bad');api.shake(mail);
+      }
+    }
+    b.appendChild(mail);
+    b.appendChild(h('div',{class:'row',style:'margin-top:14px;align-items:center'},[h('button',{class:'btn primary',type:'button',text:t('p_send'),onclick:send}),count,attPill]));
+    b.appendChild(msg);b.appendChild(whyBox);updCount();updAtt();
+  }}),
+
+mk({id:'password',diff:1,xp:120,time:300,
+  title:{ru:'Лаборатория паролей',en:'Password Lab'},
+  blurb:{ru:'Создай пароль, который переживёт быстрый подбор.',en:'Build a password that survives fast cracking.'},
+  brief:{ru:'Система принимает только достаточно стойкие пароли. Создай такой, который выдержит офлайн-подбор на быстром оборудовании (около 10 миллиардов попыток в секунду). Потом введи его ещё раз по памяти.',en:'The system accepts only strong enough passwords. Build one that withstands offline cracking on fast hardware (about 10 billion guesses per second). Then type it again from memory.'},
+  goal:{ru:'Выполни все четыре проверки и подтверди пароль.',en:'Pass all four checks and confirm the password.'},
+  hints:[{ru:'Длина важнее сложности: от 14 символов подбор замедляется на порядки.',en:'Length beats complexity: from 14 characters, cracking slows by orders of magnitude.'},{ru:'Не используй слова из словаря, даты и ряды клавиш. Подстановки вроде a→@ почти не помогают.',en:'Avoid dictionary words, dates and keyboard runs. Swaps like a→@ barely help.'},{ru:'Возьми 5–6 случайных слов и разделитель, например: lamp-tundra-orbit-8-velvet-key.',en:'Take 5–6 random words and a separator, for example: lamp-tundra-orbit-8-velvet-key.'}],
+  lesson:{ru:'Стойкость дают длина и непредсказуемость, а не замена букв символами. Менеджер паролей и уникальный пароль для каждого сайта защищают лучше, чем «сложный» пароль, который повторяется везде.',en:'Strength comes from length and unpredictability, not from swapping letters for symbols. A password manager and a unique password per site beat a "complex" password reused everywhere.'},
+  mount:function(b,api){
+    var inp=h('input',{class:'input',type:'password',autocomplete:'off',spellcheck:'false','aria-label':t('w_pw')});
+    var tog=h('button',{type:'button',text:t('w_show'),onclick:function(){var s=inp.type==='password';inp.type=s?'text':'password';tog.textContent=s?t('w_hide'):t('w_show')}});
+    var meter=h('div',{class:'meter'},[h('i'),h('i'),h('i'),h('i'),h('i')]);
+    var kv=h('dl',{class:'kv'}),checks=h('ul',{class:'checks'}),msg=h('p',{class:'msg'});
+    var tick='<svg viewBox="0 0 12 12"><path d="M2 6.5l3 3 5-6"/></svg>';
+    var labels=['w_c1','w_c2','w_c3','w_c4'],lis=labels.map(function(k){var li=h('li',{},[h('span',{class:'mk',html:tick}),h('span',{text:t(k)})]);checks.appendChild(li);return li});
+    var btn=h('button',{class:'btn primary',type:'button',text:t('w_acc'),disabled:true});
+    var res=null,pw='',confBox=h('div',{hidden:true});
+    function upd(){
+      res=analyze(inp.value);var ok=[false,false,false,false],lvl=0;
+      kv.textContent='';
+      if(res){
+        ok=[res.len>=14,!res.common,!res.seq&&!res.rep,res.bits>=64];
+        lvl=res.bits<28?1:res.bits<40?2:res.bits<52?3:res.bits<64?4:5;
+        [[t('w_len'),res.len],[t('w_bits'),Math.round(res.bits)+' bit'],[t('w_time'),fmtTime(res.bits)]].forEach(function(p){kv.appendChild(h('dt',{text:p[0]}));kv.appendChild(h('dd',{text:String(p[1])}))});
+      }
+      $$('i',meter).forEach(function(i,k){i.className=k<lvl?'on':''});
+      lis.forEach(function(li,k){li.className=ok[k]?'ok':''});
+      btn.disabled=!(ok[0]&&ok[1]&&ok[2]&&ok[3]);
+    }
+    inp.addEventListener('input',upd);
+    var conf=h('input',{class:'input',type:'password',autocomplete:'off',spellcheck:'false','aria-label':L('Повтори пароль','Repeat the password')}),cmsg=h('p',{class:'msg'});
+    conf.addEventListener('paste',function(e){e.preventDefault()});
+    function confirmPw(){
+      if(conf.value===pw){api.msg(cmsg,'','');api.solved()}
+      else{api.msg(cmsg,L('Не совпало с паролем, который ты придумал. Попробуй ещё раз или измени пароль.','That does not match the password you created. Try again or change the password.'),'bad');api.shake(conf)}
+    }
+    conf.addEventListener('keydown',function(e){if(e.key==='Enter')confirmPw()});
+    btn.addEventListener('click',function(){
+      if(btn.disabled)return;
+      pw=inp.value;inp.type='password';inp.disabled=true;tog.disabled=true;btn.hidden=true;confBox.hidden=false;conf.value='';conf.focus();
+    });
+    confBox.appendChild(h('p',{class:'label',style:'margin-top:18px',text:L('Подтверждение','Confirmation')}));
+    confBox.appendChild(h('p',{style:'margin:0 0 10px',text:L('Пароль скрыт. Введи его по памяти: так мы убедимся, что ты его запомнил, а не набрал случайные символы. Вставка из буфера отключена.','The password is hidden. Type it from memory so we know you actually remember it and did not just mash keys. Pasting is disabled.')}));
+    confBox.appendChild(h('div',{class:'row'},[conf,h('button',{class:'btn primary',type:'button',text:t('check'),onclick:confirmPw}),h('button',{class:'btn',type:'button',text:L('Изменить пароль','Change password'),onclick:function(){confBox.hidden=true;inp.disabled=false;tog.disabled=false;btn.hidden=false;api.msg(cmsg,'','');inp.focus()}})]));
+    confBox.appendChild(cmsg);
+    b.appendChild(h('p',{class:'label',text:t('w_pw')}));
+    b.appendChild(h('div',{class:'pwrow'},[inp,tog]));
+    b.appendChild(meter);b.appendChild(kv);b.appendChild(checks);
+    b.appendChild(h('div',{class:'row',style:'margin-top:18px'},[btn]));b.appendChild(msg);
+    b.appendChild(confBox);
+    b.appendChild(h('p',{class:'note',text:t('w_priv')}));
+    upd();
+  }}),
+
+mk({id:'layers',diff:2,xp:150,time:420,
+  title:{ru:'Слои кодировок',en:'Encoding Layers'},
+  blurb:{ru:'Распакуй секрет из нескольких «обёрток».',en:'Unwrap a secret hidden in several layers.'},
+  brief:{ru:'Представь матрёшку: секрет спрятан внутри нескольких «обёрток». Каждая обёртка — это способ записать текст (кодировка). Внутри лежит флаг: секретная строка вида FLAG{...}. Снимай обёртки по одной, пока не увидишь её.',en:'Think of a nesting doll: the secret is hidden inside several "wrappers". Each wrapper is a way of writing text (an encoding). Inside lies the flag: a secret string shaped like FLAG{...}. Remove the wrappers one by one until you see it.'},
+  goal:{ru:'Получи читаемую строку FLAG{...} и впиши её внизу.',en:'Get the readable FLAG{...} string and type it at the bottom.'},
+  hints:[{ru:'Начни с кнопки Base64: строка похожа на неё (буквы, цифры, иногда «=» на конце).',en:'Start with the Base64 button: the string looks like it (letters, digits, sometimes "=" at the end).'},{ru:'После Base64 останутся только цифры и буквы a–f. Это Hex: нажми «Hex → текст».',en:'After Base64 only digits and letters a–f remain. That is Hex: press "Hex → text".'},{ru:'Получился текст из «перепутанных» букв. Нажми ROT13: он вернёт обычные буквы.',en:'You now have text made of scrambled letters. Press ROT13 and it will restore the normal letters.'}],
+  lesson:{ru:'Кодирование — не шифрование: оно лишь меняет вид данных, и любой отменит его без ключа. Секреты нужно защищать настоящими шифрами и хранить ключи отдельно.',en:'Encoding is not encryption: it only changes how data looks, and anyone can undo it without a key. Secrets need real ciphers and keys stored separately.'},
+  mount:function(b,api){
+    var flag='FLAG{ENCODING_IS_NOT_ENCRYPTION}',start=window.btoa(toHex(rot13(flag))),stack=[start],hist=[];
+    var cur=h('div',{class:'code',style:'word-break:break-all'}),det=h('span',{class:'pill'}),chain=h('div',{class:'chain'}),msg=h('p',{class:'msg'}),fm=h('p',{class:'msg'});
+    function kind(s){return /^[0-9a-f]+$/i.test(s)&&s.length%2===0?t('t_hex'):/^[A-Za-z0-9+\/]+={0,2}$/.test(s)&&s.length%4===0&&s.length>8?t('t_b64'):t('t_txt')}
+    function paint(){
+      var s=stack[stack.length-1];cur.textContent=s;det.textContent=t('l_type')+': '+kind(s);
+      chain.textContent='';hist.forEach(function(x){chain.appendChild(h('span',{text:x}))});
+      undo.disabled=stack.length<2;
+    }
+    function apply(name,fn){
+      try{var r=fn(stack[stack.length-1]);stack.push(r);hist.push(name);api.msg(msg,'','');paint()}
+      catch(e){api.msg(msg,t('l_bad'),'bad');api.shake(cur)}
+    }
+    var undo=h('button',{class:'btn sm',type:'button',text:t('l_undo'),onclick:function(){if(stack.length>1){stack.pop();hist.pop();api.msg(msg,'','');paint()}}});
+    var ops=h('div',{class:'ops'},[
+      h('button',{class:'btn sm',type:'button',text:t('l_b64'),onclick:function(){apply('Base64',fromB64)}}),
+      h('button',{class:'btn sm',type:'button',text:t('l_hex'),onclick:function(){apply('Hex',fromHex)}}),
+      h('button',{class:'btn sm',type:'button',text:t('l_rot'),onclick:function(){apply('ROT13',rot13)}}),
+      h('button',{class:'btn sm',type:'button',text:t('l_rev'),onclick:function(){apply('Reverse',function(s){return s.split('').reverse().join('')})}}),
+      undo,
+      h('button',{class:'btn sm',type:'button',text:t('l_reset'),onclick:function(){stack=[start];hist=[];api.msg(msg,'','');paint()}})
+    ]);
+    var inp=h('input',{class:'input',type:'text',autocomplete:'off',spellcheck:'false',placeholder:'FLAG{...}','aria-label':t('l_ans')});
+    function check(){if(inp.value.trim().toUpperCase()===flag){api.msg(fm,'','');api.solved()}else{api.msg(fm,t('wrong'),'bad');api.shake(inp)}}
+    inp.addEventListener('keydown',function(e){if(e.key==='Enter')check()});
+    var how=h('ol',{class:'how'});
+    L(['Посмотри на строку в блоке «Текущие данные». Это и есть закодированный секрет.','Справа от заголовка пилюля «Похоже на» подсказывает, как записана строка.','Нажми подходящую кнопку: строка поменяется на «распакованную». Не подошло — нажми «Отменить шаг».','Повторяй, пока не появится читаемое FLAG{...}. Впиши его в нижнее поле и нажми «Проверить».'],['Look at the string in the "Current data" block. That is the encoded secret.','The "Looks like" pill next to the heading hints at how the string is written.','Press a fitting button: the string changes to its "unwrapped" version. If it does not fit, press "Undo step".','Repeat until a readable FLAG{...} appears. Type it into the bottom field and press "Check".']).forEach(function(x){how.appendChild(h('li',{text:x}))});
+    var od=h('dl',{class:'kv'});
+    L([['Base64','набор букв и цифр, часто с «=» на конце'],['Hex','только цифры 0–9 и буквы a–f'],['ROT13','обычный текст, где каждая буква сдвинута на 13 позиций'],['Развернуть','читает строку с конца (может не понадобиться)']],[['Base64','a set of letters and digits, often ending with "="'],['Hex','only digits 0–9 and letters a–f'],['ROT13','plain text where every letter is shifted by 13 positions'],['Reverse','reads the string backwards (you may not need it)']]).forEach(function(p){od.appendChild(h('dt',{text:p[0]}));od.appendChild(h('dd',{text:p[1]}))});
+    b.appendChild(h('div',{class:'intro'},[h('p',{class:'label',text:L('Что нужно делать','What to do')}),how]));
+    b.appendChild(h('div',{class:'row',style:'align-items:center;justify-content:space-between;margin-bottom:8px'},[h('p',{class:'label',style:'margin:0',text:t('l_cur')}),det]));
+    b.appendChild(cur);
+    b.appendChild(h('p',{class:'label',style:'margin-top:18px',text:t('l_ops')}));b.appendChild(ops);b.appendChild(msg);
+    b.appendChild(h('p',{class:'label',text:L('Как узнать, какая кнопка нужна','Which button to use')}));b.appendChild(od);
+    b.appendChild(h('p',{class:'label',style:'margin-top:14px',text:t('l_hist')}));b.appendChild(chain);
+    b.appendChild(h('p',{class:'label',text:t('l_ans')}));
+    b.appendChild(h('div',{class:'row'},[inp,h('button',{class:'btn primary',type:'button',text:t('check'),onclick:check})]));b.appendChild(fm);
+    paint();
+  }}),
+
+mk({id:'logs',diff:2,xp:200,time:540,
+  title:{ru:'Охота по логам',en:'Log Hunt'},
+  blurb:{ru:'Найди в журнале SSH атакующего и взломанный аккаунт.',en:'Find the attacker and the breached account in an SSH log.'},
+  brief:{ru:'Сервер srv01 заметил странную активность. Просмотри журнал авторизации SSH, найди IP атакующего и учётную запись, которую он взломал.',en:'Server srv01 noticed odd activity. Read the SSH authentication log, find the attacker\'s IP and the account that was broken into.'},
+  goal:{ru:'Назови IP атакующего и взломанного пользователя.',en:'Name the attacker\'s IP and the compromised user.'},
+  hints:[{ru:'Ищи много неудачных входов (Failed password) подряд с одного адреса.',en:'Look for many failed logins (Failed password) in a row from one address.'},{ru:'Включи фильтр «Failed». Не путай атакующего с человеком, который пару раз ошибся паролем. Появилась сводка по IP.',en:'Turn on the "Failed" filter. Do not confuse the attacker with a person who mistyped a password twice. An IP summary has appeared.'},{ru:'Атакующий — тот, у кого десятки отказов, а потом Accepted. Посмотри, под каким именем вход удался.',en:'The attacker has dozens of failures and then an Accepted. See which username the login succeeded under.'}],
+  lesson:{ru:'Подбор паролей в журнале выглядит как серия отказов с одного адреса и внезапный успех. Блокировка по IP, fail2ban, ключи вместо паролей и многофакторная защита останавливают такие атаки.',en:'Password guessing looks like a run of failures from one address followed by a sudden success. IP blocking, fail2ban, keys instead of passwords and multi-factor authentication stop such attacks.'},
+  mount:function(b,api){
+    var lines=[],users=['root','admin','test','oracle','ubuntu','git'],i,s;
+    function add(sec,txt){lines.push({s:sec,txt:txt})}
+    function port(n){return 40000+((n*7919)%20000)}
+    add(0,'sshd[2101]: Accepted publickey for alice from 198.51.100.23 port 40312 ssh2');
+    add(14,'sudo: alice : TTY=pts/0 ; USER=root ; COMMAND=/usr/bin/apt update');
+    add(58,'sshd[2140]: Failed password for bob from 192.0.2.77 port 52044 ssh2');
+    add(63,'sshd[2140]: Failed password for bob from 192.0.2.77 port 52044 ssh2');
+    add(71,'sshd[2140]: Accepted password for bob from 192.0.2.77 port 52044 ssh2');
+    add(120,'CRON[2200]: (root) CMD (/usr/local/bin/backup.sh)');
+    add(150,'sshd[2231]: Failed password for root from 203.0.113.99 port 33100 ssh2');
+    add(152,'sshd[2232]: Failed password for root from 203.0.113.99 port 33104 ssh2');
+    add(155,'sshd[2233]: Failed password for root from 203.0.113.99 port 33108 ssh2');
+    for(i=0;i<18;i++)add(200+i*3,'sshd[23'+(10+i)+']: Failed password for '+(i<12?users[i%6]:'deploy')+' from 203.0.113.45 port '+port(i+3)+' ssh2');
+    add(262,'sshd[2340]: Accepted password for deploy from 203.0.113.45 port '+port(30)+' ssh2');
+    add(263,'systemd-logind[801]: New session 41 of user deploy.');
+    add(270,'sudo: deploy : TTY=pts/1 ; USER=root ; COMMAND=/bin/cat /etc/shadow');
+    add(340,'sshd[2402]: Accepted publickey for alice from 198.51.100.23 port 40377 ssh2');
+    add(400,'CRON[2460]: (root) CMD (/usr/local/bin/backup.sh)');
+    function fmt(sec){var m=10+Math.floor(sec/60),ss=sec%60;return 'Nov 24 03:'+('0'+m).slice(-2)+':'+('0'+ss).slice(-2)+' srv01 '}
+    var rows=lines.map(function(l){return fmt(l.s)+l.txt});
+    var sum={};rows.forEach(function(r){var m=r.match(/(Failed|Accepted) password for \S+ from (\S+)/);if(m){var o=sum[m[2]]||(sum[m[2]]={f:0,a:0});if(m[1]==='Failed')o.f++;else o.a++}});
+    var q='',only=false,box=h('div',{class:'logbox',role:'list'}),cnt=h('span',{class:'pill'}),marked={},sumBox=h('div');
+    function paint(){
+      box.textContent='';var n=0;
+      rows.forEach(function(r,idx){
+        if(only&&r.indexOf('Failed')===-1)return;
+        if(q&&r.toLowerCase().indexOf(q.toLowerCase())===-1)return;
+        n++;
+        var el=h('div',{class:'ln'+(r.indexOf('Failed')!==-1?' fail':'')+(marked[idx]?' sel':''),role:'listitem',tabindex:'0',onclick:function(){marked[idx]=!marked[idx];el.classList.toggle('sel',!!marked[idx])},onkeydown:function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}}});
+        if(q){
+          var low=r.toLowerCase(),ql=q.toLowerCase(),p=0,at;
+          while((at=low.indexOf(ql,p))!==-1){el.appendChild(document.createTextNode(r.slice(p,at)));el.appendChild(h('mark',{text:r.slice(at,at+q.length)}));p=at+q.length}
+          el.appendChild(document.createTextNode(r.slice(p)));
+        }else el.textContent=r;
+        box.appendChild(el);
+      });
+      cnt.textContent=t('g_lines')+': '+n+' / '+rows.length;
+    }
+    function paintSum(){
+      sumBox.textContent='';if(api.hints()<2)return;
+      var tb=h('table',{class:'tbl'},[h('tr',{},[h('th',{text:'IP'}),h('th',{text:t('g_f')}),h('th',{text:t('g_a')})])]);
+      Object.keys(sum).sort(function(a,c){return sum[c].f-sum[a].f}).forEach(function(ip){tb.appendChild(h('tr',{},[h('td',{text:ip}),h('td',{text:String(sum[ip].f)}),h('td',{text:String(sum[ip].a)})]))});
+      sumBox.appendChild(h('p',{class:'label',style:'margin-top:18px',text:t('g_sum')}));sumBox.appendChild(tb);
+    }
+    api.onHint=paintSum;
+    var flt=h('input',{class:'input',type:'search',placeholder:t('g_filter'),'aria-label':t('g_filter'),oninput:function(){q=this.value.trim();paint()}});
+    var onlyBtn=h('button',{class:'btn sm',type:'button','aria-pressed':'false',text:t('g_only'),onclick:function(){only=!only;onlyBtn.setAttribute('aria-pressed',String(only));onlyBtn.style.background=only?'var(--blood)':'';onlyBtn.style.color=only?'#000':'';paint()}});
+    var ip=h('input',{class:'input',type:'text',autocomplete:'off',spellcheck:'false',placeholder:t('g_ph'),'aria-label':t('g_ip')});
+    var us=h('input',{class:'input',type:'text',autocomplete:'off',spellcheck:'false',placeholder:'username','aria-label':t('g_user')}),msg=h('p',{class:'msg'});
+    function check(){
+      if(ip.value.trim()==='203.0.113.45'&&us.value.trim().toLowerCase()==='deploy'){api.msg(msg,'','');api.solved()}
+      else{api.msg(msg,t('wrong'),'bad');api.shake(ip.parentNode)}
+    }
+    b.appendChild(h('div',{class:'row',style:'margin-bottom:10px;align-items:center'},[flt,onlyBtn,cnt]));
+    b.appendChild(box);b.appendChild(sumBox);
+    b.appendChild(h('div',{class:'row',style:'margin-top:18px'},[h('div',{style:'flex:1 1 200px'},[h('p',{class:'label',text:t('g_ip')}),ip]),h('div',{style:'flex:1 1 200px'},[h('p',{class:'label',text:t('g_user')}),us])]));
+    b.appendChild(h('div',{class:'row',style:'margin-top:12px'},[h('button',{class:'btn primary',type:'button',text:t('check'),onclick:check})]));b.appendChild(msg);
+    paint();paintSum();
+  }}),
+
+mk({id:'links',diff:3,xp:250,time:420,
+  title:{ru:'Инспектор ссылок',en:'URL Inspector'},
+  blurb:{ru:'12 адресов, 3 попытки, одна ошибка максимум.',en:'12 addresses, 3 attempts, one mistake at most.'},
+  brief:{ru:'Настоящий сайт банка — northbank.com. Перед тобой 12 ссылок: часть настоящие, часть подделки, и многие хорошо замаскированы. Пометь каждую как «Безопасная» или «Подозрительная». Ошибиться можно не больше одного раза, попыток всего три. Если они кончатся, набор ссылок поменяется.',en:'The real bank site is northbank.com. Here are 12 links: some are real, some are forgeries, and many are well disguised. Mark each one as "Safe" or "Suspicious". You may make at most one mistake and you have three attempts. If they run out, the set of links changes.'},
+  goal:{ru:'Верно определи минимум 11 из 12.',en:'Get at least 11 of 12 right.'},
+  hints:[{ru:'Читай адрес до первого одиночного «/»: настоящий домен стоит прямо перед ним, а не в начале.',en:'Read the address up to the first single "/": the real domain sits right before it, not at the start.'},{ru:'Включилась подсветка основного домена в каждой ссылке. Сверь её с northbank.com буква за буквой.',en:'The main domain is now highlighted in every link. Compare it with northbank.com letter by letter.'},{ru:'Подозрительными бывают: опечатки, цифры вместо букв, чужой домен верхнего уровня, дефисы, @, сокращатели, HTTP и перенаправления на чужой сайт.',en:'Suspicious ones include: typos, digits instead of letters, another top-level domain, hyphens, @, shorteners, HTTP and redirects to a foreign site.'}],
+  lesson:{ru:'Смотри на основной домен, а не на начало адреса. Опечатки, лишние поддомены, символ @, сокращённые ссылки и перенаправления на чужой адрес — типовые приёмы маскировки. Сомневаешься — набери адрес сам.',en:'Look at the main domain, not the start of the address. Typos, extra subdomains, the @ symbol, shortened links and redirects to a foreign address are standard disguise tricks. If in doubt, type the address yourself.'},
+  mount:function(b,api){
+    var POOL=[
+      {u:'https://mail.northbank.com/inbox',bad:false,reg:'northbank.com',why:{ru:'Поддомен настоящего northbank.com.',en:'A subdomain of the real northbank.com.'}},
+      {u:'https://support.northbank.com/help',bad:false,reg:'northbank.com',why:{ru:'Поддомен настоящего northbank.com.',en:'A subdomain of the real northbank.com.'}},
+      {u:'https://www.northbank.com/careers',bad:false,reg:'northbank.com',why:{ru:'Основной домен банка по HTTPS.',en:'The bank\'s main domain over HTTPS.'}},
+      {u:'https://app.northbank.com/cards?lang=ru',bad:false,reg:'northbank.com',why:{ru:'Поддомен настоящего northbank.com; параметры после «?» ничего не меняют.',en:'A subdomain of the real northbank.com; parameters after "?" change nothing.'}},
+      {u:'https://northbank.com/security/report',bad:false,reg:'northbank.com',why:{ru:'Основной домен банка по HTTPS.',en:'The bank\'s main domain over HTTPS.'}},
+      {u:'https://status.northbank.com/',bad:false,reg:'northbank.com',why:{ru:'Поддомен настоящего northbank.com.',en:'A subdomain of the real northbank.com.'}},
+      {u:'https://northbank.com/en/help/reset-password',bad:false,reg:'northbank.com',why:{ru:'Основной домен банка по HTTPS.',en:'The bank\'s main domain over HTTPS.'}},
+      {u:'https://northbank.com.secure-login.net/verify',bad:true,reg:'secure-login.net',why:{ru:'Настоящий домен здесь secure-login.net, а northbank.com — лишь поддомен-приманка.',en:'The real domain here is secure-login.net; northbank.com is just a decoy subdomain.'}},
+      {u:'https://nortbank.com/login',bad:true,reg:'nortbank.com',why:{ru:'Опечатка: nortbank вместо northbank.',en:'A typo: nortbank instead of northbank.'}},
+      {u:'http://northbank.com/login',bad:true,reg:'northbank.com',why:{ru:'Домен верный, но нет HTTPS: вводить пароль нельзя, трафик можно перехватить.',en:'The domain is right, but there is no HTTPS: never enter a password, the traffic can be intercepted.'}},
+      {u:'https://bit.ly/3xYz9',bad:true,reg:'bit.ly',why:{ru:'Сокращатель скрывает, куда ведёт ссылка.',en:'A shortener hides where the link really goes.'}},
+      {u:'https://northbank.com@evil-host.net/login',bad:true,reg:'evil-host.net',why:{ru:'Всё до знака @ — это логин. Реальный хост: evil-host.net.',en:'Everything before the @ sign is a username. The real host is evil-host.net.'}},
+      {u:'https://xn--northbnk-9ya.com/',bad:true,reg:'xn--northbnk-9ya.com',why:{ru:'Punycode (xn--) маскирует похожие символы под настоящее имя.',en:'Punycode (xn--) disguises look-alike characters as the real name.'}},
+      {u:'https://northbank-secure.com/verify',bad:true,reg:'northbank-secure.com',why:{ru:'Другой домен: у настоящего банка нет «-secure» в названии.',en:'A different domain: the real bank has no "-secure" in its name.'}},
+      {u:'https://login.northbank.co/session',bad:true,reg:'northbank.co',why:{ru:'Другая доменная зона: .co вместо .com.',en:'A different top-level domain: .co instead of .com.'}},
+      {u:'https://northbank.com-update.info/account',bad:true,reg:'northbank.com-update.info',why:{ru:'Реальный домен — com-update.info: после «northbank.com» стоит дефис, а не «/».',en:'The real domain is com-update.info: a hyphen follows "northbank.com", not a "/".'}},
+      {u:'https://n0rthbank.com/login',bad:true,reg:'n0rthbank.com',why:{ru:'Цифра 0 вместо буквы o.',en:'A zero instead of the letter o.'}},
+      {u:'https://northbank.com/redirect?to=https://evil-host.net/x',bad:true,reg:'northbank.com',why:{ru:'Домен настоящий, но ссылка перебрасывает на чужой сайт (открытое перенаправление).',en:'The domain is real, but the link bounces you to a foreign site (an open redirect).'}}
+    ];
+    var good=shuffle(POOL.filter(function(x){return !x.bad})).slice(0,5),evil=shuffle(POOL.filter(function(x){return x.bad})).slice(0,7);
+    var U9=shuffle(good.concat(evil)),NEED=11,attempts=3;
+    var answers=U9.map(function(){return null}),revealed=false,list=h('div',{class:'urls'}),msg=h('p',{class:'msg'}),attPill=h('span',{class:'pill'});
+    function updAtt(){attPill.textContent=t('attempts')+': '+attempts+' / 3'}
+    function paint(){
+      list.textContent='';
+      U9.forEach(function(it,i){
+        var code=h('code');
+        if(api.hints()>=2){var p=it.u.indexOf(it.reg);code.appendChild(document.createTextNode(it.u.slice(0,p)));code.appendChild(h('strong',{text:it.reg}));code.appendChild(document.createTextNode(it.u.slice(p+it.reg.length)))}
+        else code.textContent=it.u;
+        var sb=h('button',{class:'s',type:'button','aria-pressed':String(answers[i]===false),text:t('u_safe'),disabled:revealed,onclick:function(){answers[i]=false;paint()}});
+        var ub=h('button',{class:'u',type:'button','aria-pressed':String(answers[i]===true),text:t('u_bad'),disabled:revealed,onclick:function(){answers[i]=true;paint()}});
+        var row=h('div',{class:'url'+(revealed?(answers[i]===it.bad?' good':' bad'):'')},[code,h('div',{class:'pair'},[sb,ub])]);
+        if(revealed)row.appendChild(h('small',{text:tx(it.why)}));
+        list.appendChild(row);
+      });
+    }
+    api.onHint=function(){if(!revealed)paint()};
+    function check(){
+      if(revealed)return;
+      if(answers.some(function(a){return a===null})){api.msg(msg,t('u_all'),'bad');return}
+      var c=0;U9.forEach(function(it,i){if(answers[i]===it.bad)c++});
+      if(c>=NEED){revealed=true;paint();api.msg(msg,'','');api.solved();return}
+      attempts--;updAtt();
+      if(attempts<=0){revealed=true;paint();api.msg(msg,t('u_res')(c,U9.length,NEED),'bad');api.fail(L('Попытки закончились. Разбор ссылок выше. Задание начнётся заново с новым набором адресов.','You are out of attempts. The breakdown is above. The task will restart with a new set of addresses.'))}
+      else{api.msg(msg,t('u_res')(c,U9.length,NEED),'bad');api.shake(list)}
+    }
+    b.appendChild(list);
+    b.appendChild(h('div',{class:'row',style:'margin-top:16px;align-items:center'},[h('button',{class:'btn primary',type:'button',text:t('check'),onclick:check}),attPill]));b.appendChild(msg);
+    paint();updAtt();
+  }}),
+
+mk({id:'sqli',diff:3,xp:200,time:420,
+  title:{ru:'SQL-инъекция',en:'SQL Injection'},
+  blurb:{ru:'Обойди форму входа без пароля и пойми, почему это работало.',en:'Bypass a login form without a password and see why it worked.'},
+  brief:{ru:'Форма входа склеивает SQL-запрос из того, что ввёл пользователь. Пароль администратора тебе неизвестен. Составь ввод, который впустит тебя как admin. Затем включи безопасный режим и сравни.',en:'The login form glues an SQL query together from what the user typed. You do not know the admin password. Craft an input that lets you in as admin. Then switch on safe mode and compare.'},
+  goal:{ru:'Войди как admin, не зная пароля.',en:'Log in as admin without knowing the password.'},
+  hints:[{ru:'Одинарная кавычка закрывает строку в запросе. Введи в логин просто admin\' и посмотри на ошибку.',en:'A single quote closes the string in the query. Type just admin\' as the username and read the error.'},{ru:'Два дефиса -- начинают комментарий: всё после них база игнорирует, в том числе проверку пароля.',en:'Two dashes -- start a comment: the database ignores everything after them, including the password check.'},{ru:'Логин: admin\'--  Пароль: любой. Другой вариант: логин \' OR 1=1 --',en:'Username: admin\'--  Password: anything. Another option: username \' OR 1=1 --'}],
+  lesson:{ru:'Инъекция работает, когда ввод пользователя становится частью кода запроса. Параметризованные запросы передают данные отдельно от кода, поэтому кавычки и комментарии теряют силу. Ещё помогают минимальные права базы и проверка ввода.',en:'Injection works when user input becomes part of the query code. Parameterized queries send data separately from code, so quotes and comments lose their power. Least-privilege database accounts and input validation help too.'},
+  mount:function(b,api){
+    var ROWS=[{name:'admin',pass:'S3cr3t!x9'},{name:'guest',pass:'guest'}];
+    function evalSql(u,p){
+      var q="SELECT * FROM users WHERE name='"+u+"' AND pass='"+p+"'",cut=q.search(/--|#|\/\*/);
+      if(cut>=0)q=q.slice(0,cut);
+      if((q.match(/'/g)||[]).length%2)return {err:true};
+      var cond=q.slice(q.indexOf('WHERE')+5).trim();
+      if(!cond)return {err:true};
+      function atom(a,row){
+        var m;a=a.trim();
+        if((m=a.match(/^name\s*=\s*'([^']*)'$/)))return row.name===m[1];
+        if((m=a.match(/^pass\s*=\s*'([^']*)'$/)))return row.pass===m[1];
+        if((m=a.match(/^'([^']*)'\s*=\s*'([^']*)'$/)))return m[1]===m[2];
+        if((m=a.match(/^(\d+)\s*=\s*(\d+)$/)))return +m[1]===+m[2];
+        if((m=a.match(/^(\d+)$/)))return +m[1]!==0;
+        throw new Error('syntax');
+      }
+      var ors=cond.split(/\s+OR\s+/i),i;
+      try{for(i=0;i<ROWS.length;i++){var row=ROWS[i];if(ors.some(function(o){return o.split(/\s+AND\s+/i).every(function(a){return atom(a,row)})}))return {row:row}}}
+      catch(e){return {err:true}}
+      return {row:null};
+    }
+    var safe=false,uI=h('input',{class:'input',type:'text',autocomplete:'off',spellcheck:'false','aria-label':t('s_login'),placeholder:'admin'}),pI=h('input',{class:'input',type:'text',autocomplete:'off',spellcheck:'false','aria-label':t('s_pass')}),qBox=h('div',{class:'code'}),msg=h('p',{class:'msg'});
+    var safeBtn=h('button',{class:'btn sm',type:'button','aria-pressed':'false',text:t('s_safe'),onclick:function(){safe=!safe;safeBtn.setAttribute('aria-pressed',String(safe));safeBtn.style.background=safe?'var(--blood)':'';safeBtn.style.color=safe?'#000':'';paintQ();api.msg(msg,'','')}});
+    function paintQ(){
+      qBox.textContent='';
+      if(safe){
+        qBox.appendChild(document.createTextNode("SELECT * FROM users WHERE name = ? AND pass = ?"));
+        qBox.appendChild(h('div',{class:'note',text:t('s_safeq')}));
+        qBox.appendChild(h('div',{},['? = ',h('strong',{style:'color:var(--blood)',text:JSON.stringify(uI.value)}),'  ? = ',h('strong',{style:'color:var(--blood)',text:JSON.stringify(pI.value)})]));
+      }else{
+        qBox.appendChild(document.createTextNode("SELECT * FROM users WHERE name='"));
+        qBox.appendChild(h('strong',{style:'background:var(--blood);color:#000',text:uI.value}));
+        qBox.appendChild(document.createTextNode("' AND pass='"));
+        qBox.appendChild(h('strong',{style:'background:var(--blood);color:#000',text:pI.value}));
+        qBox.appendChild(document.createTextNode("'"));
+      }
+    }
+    uI.addEventListener('input',paintQ);pI.addEventListener('input',paintQ);
+    function go(){
+      var u=uI.value,p=pI.value,r;
+      if(safe){r={row:null};ROWS.forEach(function(x){if(!r.row&&x.name===u&&x.pass===p)r={row:x}})}
+      else r=evalSql(u,p);
+      if(r.err){api.msg(msg,t('s_err'),'bad');api.shake(qBox);return}
+      if(!r.row){api.msg(msg,t('s_fail'),'bad');api.shake(qBox);return}
+      if(r.row.name==='admin'&&p!==ROWS[0].pass){api.msg(msg,t('s_ok')+'admin','ok');api.solved();return}
+      api.msg(msg,t('s_ok')+r.row.name,'ok');
+    }
+    [uI,pI].forEach(function(i){i.addEventListener('keydown',function(e){if(e.key==='Enter')go()})});
+    b.appendChild(h('p',{class:'label',text:t('s_query')}));b.appendChild(qBox);
+    b.appendChild(h('div',{class:'row',style:'margin-top:18px'},[h('div',{style:'flex:1 1 200px'},[h('p',{class:'label',text:t('s_login')}),uI]),h('div',{style:'flex:1 1 200px'},[h('p',{class:'label',text:t('s_pass')}),pI])]));
+    b.appendChild(h('div',{class:'row',style:'margin-top:12px;align-items:center'},[h('button',{class:'btn primary',type:'button',text:t('s_enter'),onclick:go}),safeBtn]));
+    b.appendChild(msg);b.appendChild(h('p',{class:'note',text:t('s_note')}));
+    paintQ();
+  }}),
+
+mk({id:'hashes',diff:2,xp:200,time:420,
+  title:{ru:'Взлом хешей',en:'Hash Cracking'},
+  blurb:{ru:'Подбери пароли из утёкшей таблицы и найди тот, что устоял.',en:'Crack passwords from a leaked table and find the one that held.'},
+  brief:{ru:'Из базы сайта утекли хеши паролей: без соли, обычный SHA-256. Атакующий пробует слова из словаря и сравнивает хеши. Запусти такую атаку и выясни, чей пароль не поддался.',en:'A site\'s password hashes leaked: unsalted plain SHA-256. An attacker hashes words from a wordlist and compares. Run that attack and find whose password did not fall.'},
+  goal:{ru:'Назови пользователя, чей пароль не подобран.',en:'Name the user whose password was not recovered.'},
+  hints:[{ru:'Хеш не расшифровывают. Атакующий хеширует догадки и ищет совпадение. Попробуй ввести слово в калькулятор.',en:'A hash is not decrypted. The attacker hashes guesses and looks for a match. Try typing a word into the calculator.'},{ru:'Нажми «Запустить атаку по словарю»: программа переберёт слова и сверит хеши со всей таблицей.',en:'Press "Run dictionary attack": the program hashes every word and compares against the whole table.'},{ru:'В таблице четыре пользователя. Тот, чей хеш остался без результата, использовал длинный случайный пароль.',en:'The table has four users. The one left without a result used a long random password.'}],
+  lesson:{ru:'Быстрые хеши без соли подбираются миллиардами попыток в секунду, а слабые пароли находятся по словарю мгновенно. Соль и медленные алгоритмы (bcrypt, scrypt, Argon2) сильно замедляют перебор, а длинный случайный пароль не найдёт никакой словарь.',en:'Fast unsalted hashes are guessed at billions of tries per second, and weak passwords fall to a wordlist instantly. Salts and slow algorithms (bcrypt, scrypt, Argon2) slow guessing a lot, and a long random password is in no wordlist.'},
+  mount:function(b,api){
+    var USERS=[{n:'alice',p:'sunshine'},{n:'bob',p:'qwerty123'},{n:'carol',p:'dragon'},{n:'dave',p:'k7#Vq-ZmP2!xRw9'}];
+    var WL=['password','123456','qwerty','qwerty123','letmein','welcome','monkey','dragon','sunshine','princess','football','iloveyou','admin','shadow','master','hello','freedom','whatever','trustno1','abc123'];
+    USERS.forEach(function(u){u.h=sha256(u.p)});
+    var ran=false,tb=h('table',{class:'tbl'}),msg=h('p',{class:'msg'}),cells={};
+    var head=h('tr',{},[h('th',{text:t('h_user')}),h('th',{text:t('h_hash')}),h('th',{text:t('h_res')})]);tb.appendChild(head);
+    USERS.forEach(function(u){
+      var rc=h('td',{text:'?'});cells[u.n]=rc;
+      tb.appendChild(h('tr',{},[h('td',{text:u.n}),h('td',{style:'word-break:break-all;font-size:.72rem',text:u.h}),rc]));
+    });
+    var wlBox=h('div',{class:'code',style:'font-size:.8rem',text:WL.join('  ')});
+    var runBtn=h('button',{class:'btn primary',type:'button',text:t('h_run'),onclick:function(){
+      ran=true;
+      var map={};WL.forEach(function(w,i){map[sha256(w)]=w});
+      USERS.forEach(function(u){var w=map[u.h];cells[u.n].textContent=w?t('h_found')+w:t('h_nf');cells[u.n].style.color=w?'var(--blood)':'var(--white)'});
+      runBtn.disabled=true;
+    }});
+    var calcIn=h('input',{class:'input',type:'text',autocomplete:'off',spellcheck:'false',placeholder:'sunshine','aria-label':t('h_calc')}),calcOut=h('div',{class:'code',style:'font-size:.74rem;word-break:break-all',text:sha256('')});
+    calcIn.addEventListener('input',function(){calcOut.textContent=sha256(calcIn.value)});
+    var ans=h('input',{class:'input',type:'text',autocomplete:'off',spellcheck:'false',placeholder:t('h_ph'),'aria-label':t('h_ans')});
+    function check(){
+      if(!ran){api.msg(msg,t('h_first'),'bad');return}
+      if(ans.value.trim().toLowerCase()==='dave'){api.msg(msg,'','');api.solved()}else{api.msg(msg,t('wrong'),'bad');api.shake(ans)}
+    }
+    ans.addEventListener('keydown',function(e){if(e.key==='Enter')check()});
+    b.appendChild(h('p',{class:'label',text:t('h_table')}));b.appendChild(h('div',{style:'overflow-x:auto'},[tb]));
+    b.appendChild(h('p',{class:'label',style:'margin-top:18px',text:t('h_wl')}));b.appendChild(wlBox);
+    b.appendChild(h('div',{class:'row',style:'margin-top:12px'},[runBtn]));
+    b.appendChild(h('p',{class:'label',style:'margin-top:18px',text:t('h_calc')}));b.appendChild(calcIn);b.appendChild(h('div',{style:'margin-top:8px'},[calcOut]));
+    b.appendChild(h('p',{class:'label',style:'margin-top:18px',text:t('h_ans')}));
+    b.appendChild(h('div',{class:'row'},[ans,h('button',{class:'btn primary',type:'button',text:t('check'),onclick:check})]));b.appendChild(msg);
+  }}),
+
+mk({id:'ports',diff:2,xp:150,time:420,
+  title:{ru:'Брандмауэр',en:'Firewall Rules'},
+  blurb:{ru:'Закрой лишние порты публичного сервера.',en:'Close the extra ports on a public server.'},
+  brief:{ru:'Сканер показал открытые порты веб-сервера. Сайт должен открываться у всех, а админы подключаются по SSH с ключами из любых мест. Всё остальное не должно быть доступно из интернета.',en:'A scan listed the open ports of a web server. The site must be public and admins connect over SSH with keys from anywhere. Nothing else should be reachable from the internet.'},
+  goal:{ru:'Закрой ровно те порты, которые не должны быть публичными.',en:'Close exactly the ports that should not be public.'},
+  hints:[{ru:'Читай колонку со сведениями: она говорит, кому служба нужна на самом деле.',en:'Read the notes column: it says who really needs each service.'},{ru:'Открытым текстом передают пароли Telnet и старые протоколы. Их место за закрытым портом.',en:'Telnet and other legacy protocols send passwords in clear text. They belong behind a closed port.'},{ru:'Закрыть нужно четыре порта: Telnet, общий доступ к файлам, базу данных и кэш. Сайт и SSH остаются.',en:'Four ports must be closed: Telnet, file sharing, the database and the cache. The site and SSH stay.'}],
+  lesson:{ru:'Каждый открытый порт увеличивает поверхность атаки. Базы, кэши и файловые службы должны слушать только внутреннюю сеть, а наружу выставляют лишь то, что нужно пользователям. Принцип по умолчанию: закрыто всё, что явно не разрешено.',en:'Every open port widens the attack surface. Databases, caches and file services should listen on the internal network only, and only what users need is exposed. The default rule: deny everything not explicitly allowed.'},
+  mount:function(b,api){
+    var P=[
+      {n:22,svc:'SSH',bad:false,note:{ru:'Админский доступ, вход только по ключам.',en:'Admin access, key-only login.'}},
+      {n:23,svc:'Telnet',bad:true,note:{ru:'Старый удалённый терминал, пароли идут открытым текстом.',en:'Legacy remote terminal, passwords travel in clear text.'}},
+      {n:80,svc:'HTTP',bad:false,note:{ru:'Публичный сайт, перенаправляет на HTTPS.',en:'Public site, redirects to HTTPS.'}},
+      {n:443,svc:'HTTPS',bad:false,note:{ru:'Публичный сайт.',en:'Public site.'}},
+      {n:445,svc:'SMB',bad:true,note:{ru:'Общие папки Windows, нужны только внутри офиса.',en:'Windows file shares, needed only inside the office.'}},
+      {n:3306,svc:'MySQL',bad:true,note:{ru:'База данных, к ней обращается только сайт на этом же сервере.',en:'Database, used only by the site on this same server.'}},
+      {n:6379,svc:'Redis',bad:true,note:{ru:'Кэш без пароля, нужен только приложению на этом сервере.',en:'Cache with no password, needed only by the app on this server.'}}
+    ];
+    var closed={},tb=h('table',{class:'tbl'}),msg=h('p',{class:'msg'});
+    tb.appendChild(h('tr',{},[h('th',{text:t('n_port')}),h('th',{text:t('n_svc')}),h('th',{text:'Info'}),h('th',{text:''})]));
+    function paint(){
+      while(tb.rows.length>1)tb.deleteRow(1);
+      P.forEach(function(x){
+        var c=!!closed[x.n];
+        var btn=h('button',{class:'btn sm',type:'button','aria-pressed':String(c),text:c?t('n_closed'):t('n_open'),style:c?'background:var(--blood);color:#000;min-width:6.5em':'min-width:6.5em',onclick:function(){closed[x.n]=!closed[x.n];paint();api.msg(msg,'','')}});
+        tb.appendChild(h('tr',{},[h('td',{text:String(x.n)}),h('td',{text:x.svc}),h('td',{style:'font-family:var(--f-body);font-size:.84rem;color:var(--bone)',text:tx(x.note)}),h('td',{},[btn])]));
+      });
+    }
+    function apply(){
+      var wrongClosed=0,leftOpen=0;
+      P.forEach(function(x){if(x.bad&&!closed[x.n])leftOpen++;if(!x.bad&&closed[x.n])wrongClosed++});
+      if(!wrongClosed&&!leftOpen){api.msg(msg,'','');api.solved()}
+      else{api.msg(msg,t('n_res')(wrongClosed,leftOpen),'bad');api.shake(tb)}
+    }
+    b.appendChild(h('p',{class:'label',text:t('n_host')}));
+    b.appendChild(h('div',{style:'overflow-x:auto'},[tb]));
+    b.appendChild(h('div',{class:'row',style:'margin-top:16px'},[h('button',{class:'btn primary',type:'button',text:t('n_apply'),onclick:apply})]));b.appendChild(msg);
+    paint();
+  }})
+];
+
+var ORDER=['caesar','password','phish','ports','layers','hashes','logs','sqli','links'];
+MISSIONS.sort(function(a,b){return ORDER.indexOf(a.id)-ORDER.indexOf(b.id)});
+
+/* ---------- progress ---------- */
+function isDone(id){return !!(state.prog[id]&&state.prog[id].done)}
+function totalMax(){return MISSIONS.reduce(function(a,m){return a+m.xp},0)}
+function totalXp(){return MISSIONS.reduce(function(a,m){return a+(isDone(m.id)?state.prog[m.id].xp:0)},0)}
+function doneCount(){return MISSIONS.filter(function(m){return isDone(m.id)}).length}
+function rankOf(xp){var r=RANKS[0],i,nx=null;for(i=0;i<RANKS.length;i++){if(xp>=RANKS[i].min){r=RANKS[i];nx=RANKS[i+1]||null}}return {r:r,next:nx}}
+function updateHeader(){
+  var xp=totalXp(),ro=rankOf(xp),pct=ro.next?(xp-ro.r.min)/(ro.next.min-ro.r.min)*100:100;
+  $('#rankLabel').textContent=t('rank');$('#rankName').textContent=tx(ro.r);
+  $('#rankBar').style.width=Math.max(2,Math.min(100,pct))+'%';
+  $('#rankXp').textContent=xp+' / '+totalMax()+' '+t('xp');
+  $('#footNote').textContent=t('foot');
+  $('#reset').textContent=resetArmed?t('resetSure'):t('reset');
+  $$('.seg button').forEach(function(x){x.setAttribute('aria-pressed',String(x.getAttribute('data-l')===state.lang))});
+  document.documentElement.lang=state.lang;
+}
+var resetArmed=false,resetTimer=0;
+
+/* ---------- views ---------- */
+var app=$('#app');
+function diffName(d){return d===1?t('easy'):d===2?t('mid'):t('hard')}
+function renderHome(){
+  app.textContent='';
+  var done=doneCount(),xp=totalXp(),ro=rankOf(xp);
+  var next=MISSIONS.filter(function(m){return !isDone(m.id)})[0]||MISSIONS[0];
+  var stats=h('dl',{class:'stats'},[
+    h('div',{},[h('dt',{text:t('stMissions')}),h('dd',{text:done+' / '+MISSIONS.length})]),
+    h('div',{},[h('dt',{text:t('stXp')}),h('dd',{text:String(xp)})]),
+    h('div',{},[h('dt',{text:t('stRank')}),h('dd',{text:tx(ro.r)})])
+  ]);
+  app.appendChild(h('section',{class:'hero'},[
+    h('div',{},[
+      h('p',{class:'eyebrow',text:t('eyebrow')}),
+      h('h1',{},[t('h1a'),h('em',{text:t('h1b')}),t('h1c')]),
+      h('p',{class:'lede',text:t('lede')}),
+      h('div',{class:'cta'},[
+        h('a',{class:'btn primary',href:'#'+next.id,text:done?t('cont'):t('start')}),
+        h('button',{class:'btn',type:'button',text:t('all'),onclick:function(){$('#missions').scrollIntoView({behavior:reduce?'auto':'smooth'})}})
+      ]),
+      stats
+    ]),
+    h('div',{class:'hero-art',html:heroArt()})
+  ]));
+  var tiles=h('div',{class:'tiles'});
+  MISSIONS.forEach(function(m){
+    var d=isDone(m.id);
+    tiles.appendChild(h('a',{class:'tile'+(d?' done':''),href:'#'+m.id},[
+      h('div',{html:ART[m.id]()}),
+      h('div',{class:'tile-body'},[
+        h('h3',{text:tx(m.title)}),
+        h('p',{text:tx(m.blurb)}),
+        h('div',{class:'tile-meta'},[h('span',{class:'eyes',html:eyes(m.diff),title:diffName(m.diff)}),h('span',{text:d?(t('done')+' · +'+state.prog[m.id].xp):(Math.round(m.time/60)+' '+t('min')+' · +'+m.xp+' '+t('xp'))})])
+      ])
+    ]));
+  });
+  app.appendChild(h('section',{id:'missions'},[
+    h('div',{class:'sec-head'},[h('div',{},[h('p',{class:'eyebrow',text:t('missions')}),h('h2',{text:t('secTitle')})])]),
+    tiles
+  ]));
+}
+
+var tmr=null;
+function stopTimer(){if(tmr){clearInterval(tmr);tmr=null}}
+function fmtT(n){n=Math.max(0,n);return ('0'+Math.floor(n/60)).slice(-2)+':'+('0'+(n%60)).slice(-2)}
+function renderMission(m){
+  stopTimer();
+  app.textContent='';
+  var old=state.prog[m.id],locked=false,left=m.time,list=session.hl[m.id]||(session.hl[m.id]=[]),max=m.maxHints||m.hints.length;
+  var hintList=h('ol',{class:'hints'}),hintBtn=h('button',{class:'btn sm',type:'button'}),win=h('section',{class:'win',hidden:true,'aria-live':'polite'}),bench=h('div'),timerEl=h('span',{class:'pill'});
+  function paintT(){timerEl.textContent=t('time')+': '+fmtT(left);timerEl.classList.toggle('warn',left<=30)}
+  var api={
+    hints:function(){return list.length},
+    onHint:null,dyn:null,
+    msg:function(el,text,kind){el.textContent=text;el.className='msg'+(kind?' '+kind:'')},
+    shake:function(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');setTimeout(function(){el.classList.remove('shake')},450)},
+    solved:function(){if(locked)return;locked=true;stopTimer();finish(m,win,list.length)},
+    fail:function(text){
+      if(locked)return;locked=true;stopTimer();
+      bench.style.pointerEvents='none';bench.style.opacity='.55';
+      win.className='win fail';win.hidden=false;win.textContent='';
+      win.appendChild(h('h2',{text:t('failed')}));win.appendChild(h('p',{text:text}));
+      win.appendChild(h('div',{class:'row'},[h('button',{class:'btn primary',type:'button',text:t('retry'),onclick:function(){session.hl[m.id]=[];renderMission(m);window.scrollTo(0,0)}}),h('a',{class:'btn',href:'#',text:t('toList')})]));
+      setTimeout(function(){win.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})},60);
+    }
+  };
+  function paintHints(){
+    hintList.textContent='';
+    list.forEach(function(o){hintList.appendChild(h('li',{text:tx(o)}))});
+    hintBtn.textContent=t('hint')+' ('+Math.min(list.length,max)+'/'+max+')';hintBtn.disabled=list.length>=max;
+  }
+  function addHint(){
+    var o=api.dyn?api.dyn(list.length):m.hints[list.length];
+    if(!o)return false;
+    list.push(o);paintHints();if(api.onHint)api.onHint(list.length);return true;
+  }
+  api.addHint=addHint;
+  hintBtn.addEventListener('click',function(){if(!locked&&list.length<max)addHint()});
+  app.appendChild(h('div',{class:'m-top'},[
+    h('a',{class:'back',href:'#',text:'← '+t('back')}),
+    h('h1',{text:tx(m.title)}),
+    h('div',{class:'m-meta'},[
+      h('span',{class:'pill',html:eyes(m.diff)+' '+diffName(m.diff)}),
+      h('span',{class:'pill',text:t('reward')+': '+m.xp+' '+t('xp')}),
+      timerEl,
+      old&&old.done?h('span',{class:'pill ok',text:t('replay')+' · +'+old.xp}):null
+    ])
+  ]));
+  app.appendChild(h('div',{class:'m-grid'},[
+    h('aside',{class:'panel brief'},[
+      h('p',{class:'label',text:t('brief')}),h('p',{text:tx(m.brief)}),
+      h('p',{class:'label',text:t('goal')}),h('p',{text:tx(m.goal)}),
+      hintBtn,h('p',{class:'note',text:t('hintNote')}),hintList
+    ]),
+    h('section',{class:'panel'},[h('p',{class:'label',text:t('bench')}),bench])
+  ]));
+  app.appendChild(win);
+  paintHints();paintT();
+  m.mount(bench,api);
+  tmr=setInterval(function(){left--;paintT();if(left<=0){stopTimer();api.fail(t('timeUp'))}},1000);
+}
+function finish(m,win,hn){
+  var xp=Math.round(m.xp*Math.max(.4,1-.25*hn)),old=state.prog[m.id];
+  if(!old||!old.done||xp>old.xp){state.prog[m.id]={done:true,xp:xp,hints:hn};save()}
+  var nxt=MISSIONS.filter(function(x){return !isDone(x.id)&&x!==m})[0];
+  updateHeader();
+  win.className='win';win.textContent='';win.hidden=false;
+  win.appendChild(h('h2',{text:t('won')}));
+  win.appendChild(h('p',{class:'xpline',text:t('earned')+': +'+xp+' '+t('xp')}));
+  win.appendChild(h('p',{class:'label',style:'margin:8px 0 0',text:t('lesson')}));
+  win.appendChild(h('p',{text:tx(m.lesson)}));
+  var row=h('div',{class:'row'});
+  if(nxt)row.appendChild(h('a',{class:'btn primary',href:'#'+nxt.id,text:t('next')}));
+  row.appendChild(h('a',{class:'btn',href:'#',text:t('toList')}));
+  win.appendChild(row);
+  setTimeout(function(){win.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})},60);
+}
+
+function route(){
+  stopTimer();
+  var id=window.location.hash.slice(1),m=MISSIONS.filter(function(x){return x.id===id})[0];
+  if(m)renderMission(m);else renderHome();
+  updateHeader();
+}
+
+/* ---------- events ---------- */
+load();
+$$('.seg button').forEach(function(b){b.addEventListener('click',function(){state.lang=b.getAttribute('data-l');save();route()})});
+$('#logo').addEventListener('click',function(){if(window.location.hash)window.location.hash='';else window.scrollTo({top:0})});
+$('#reset').addEventListener('click',function(){
+  if(!resetArmed){resetArmed=true;updateHeader();clearTimeout(resetTimer);resetTimer=setTimeout(function(){resetArmed=false;updateHeader()},4000);return}
+  resetArmed=false;state.prog={};session.hl={};save();route();
+});
+window.addEventListener('hashchange',function(){route();window.scrollTo(0,0)});
+window.addEventListener('pointermove',trackEyes);
+route();
+})();
+</script>
+<noscript>Для работы тренажёра нужен включённый JavaScript. / JavaScript is required.</noscript>
+
+</body>
+</html>
